@@ -1,0 +1,3050 @@
+; ============================================================================
+; Star Ocean: The Last Hope - All-in-One Gameplay & QoL Mod (TxtModLoader v1.0)
+; Game: STAR OCEAN - THE LAST HOPE - 4K & Full HD Remaster (x64, Steam)
+;
+; Controls:
+;   F10 : Open / Close in-game Mod Menu (changes auto-save to mods\mod_settings.ini)
+;   F5  : Hot-reload mods\01_so4_mod.txt (also auto-reloads on file save)
+;   F9  : Toggle live TxtModLoader debug console
+; ============================================================================
+
+[Mod]
+name = "Star Ocean: The Last Hope - All-in-One Mod"
+enabled = true
+exe = "StarOceanTheLastHope.exe"
+image_base = 0x140000000
+wait_anchor = va(0x1407684D0)
+wait_bytes = "44 0F B7 D2 4C 8B C9 B9"
+wait_timeout_ms = 30000
+
+[Vars]
+; Diagnostics & Save Protection
+$DebugLogging = 0
+$SaveWorkaroundMode = 1
+
+; Inventory & Monster Drops
+$MaxItemLimit = 255
+$GuaranteedDrops = 1
+$DropAllSlots = 1
+$BypassOlogyRequirement = 1
+
+; Harvesting & Mining
+$AlwaysEnableHarvestPoints = 1
+$AlwaysLv10HarvestSkill = 1
+
+; Unlocks & Progression
+$UnlockAllBattleTrophies = 1
+$UnlockAllDifficulties = 1
+$UnlockAllRecipes1Fol = 1
+
+; Multipliers & Monster Data
+$ExpMultiplier = 1.0
+$FolMultiplier = 1.0
+$SpMultiplier = 1.0
+$KillsPerDefeatedEnemy = 100
+
+; Combat, Skills, Stats & Seeds
+$AlwaysWeakspotDamage = 1
+$InfiniteFieldRings = 1
+$Always99CP = 1
+$AlwaysActivePassives = 1
+$RaiseStatCaps = 1
+$KeepSeedItems = 1
+$RaiseDamageCap = 1
+$SeedEffectMultiplier = 1
+
+; Wandering Dungeon
+$WanderingDungeonAssassinsOnly = 1
+
+; Custom Bonus Board (0..999 each; HUD displays up to 14 physical slots)
+$CustomBonusBoard = 1
+$BonusBoardBlueJewels = 14
+$BonusBoardYellowJewels = 14
+$BonusBoardPinkJewels = 14
+$BonusBoardGreenJewels = 14
+
+; Field & Display
+$FieldMoveSpeedPercent = 150
+$GameResolution = 0
+$BorderlessWindow = 1
+$BorderlessWidth = 0
+$BorderlessHeight = 0
+$BorderlessUseCustomPos = 0
+$BorderlessPosX = 0
+$BorderlessPosY = 0
+
+[Symbol]
+; Inventory & Item Creation
+@GetInventory = va(0x140769EA0)
+@GetItemData = va(0x140769EB0)
+@AddItemSlot = va(0x140768360)
+@GetSubIndex = va(0x140791380)
+@GetSlotIndex = va(0x140791130)
+@FreeSlotByIndex = va(0x140769990)
+@GetItemDataFromSlot = va(0x140790EA0)
+@GetSlotFactorId = va(0x140790F30)
+@GetFactorEntry = va(0x1407730D0)
+@CountItemsExit = va(0x140769F77)
+@CraftQtyCapResume = va(0x1407011C8)
+@CraftConsumeResume = va(0x1406A33DD)
+
+; Rewards, Drops & Stats
+@DropCalcRate = va(0x1405213F2)
+@DropAwardItem = va(0x14052142C)
+@DropLoopNext = va(0x14052144C)
+@DropContinueLoop = va(0x140521413)
+@GetCharSkillLevel = va(0x14075F620)
+@GetFol = va(0x1407563F0)
+@SetFol = va(0x140756BF0)
+@GetPartySP = va(0x140756430)
+@GetPassiveItemDef = va(0x140773D90)
+@BattleMgrPtr = va(0x141051838)
+@IsBattleTutorialMode = va(0x140500900)
+@BattlePassiveResumeCont = va(0x14053AA47)
+@BattlePassiveRetAddr = va(0x14053AA46)
+@StatWritebackResume = va(0x140760106)
+@SeedAddResume = va(0x14076B92D)
+@ChestFolDone = va(0x1407B0682)
+@BattlePartySpDone = va(0x1405307F5)
+
+; Bonus Board
+@AwardJewelSkip = va(0x140500D9F)
+@BattleRewardPinkStart = va(0x140530578)
+@BattleRewardExpDone = va(0x1405306CB)
+
+; Window, Field & Save Engine
+@WindowMgrPtr = va(0x140F76C78)
+@RenderCfgPtr = va(0x140F76C98)
+@SozTaskMgrPtr = va(0x140F76DF8)
+@ResTaskPtr = va(0x140F76AA0)
+@TriggerResApply = va(0x1400032E0)
+@ApplySysDataResolution = va(0x1407589B0)
+@UpdateViewportRect = va(0x140008DD0)
+@ApplyWindowStyleAndPos = va(0x140009080)
+@SyncDisplayMode = va(0x140054390)
+@CalcFieldMoveVec = va(0x14082E070)
+@WDAssassinsDone = va(0x1407F557F)
+@SaveVarVtable = va(0x1409D5A68)
+@ScePrepareSysData = va(0x14079D8D0)
+@SceEncrypt = va(0x1407A29F0)
+@SceSysDataPtr = va(0x141059008)
+@SceFlagObjPtr = va(0x141059E50)
+
+; Progression / Display Live State
+@DiffUnlockCase0 = va(0x140754BC6)
+@SlowDisplaySyncStub = va(0x140003340)
+@ModLiveFlags = va(0x14133BE00)
+
+; Win32 APIs (statically imported by StarOceanTheLastHope.exe)
+@IsWindow = export("user32.dll", "IsWindow")
+@IsIconic = export("user32.dll", "IsIconic")
+@MonitorFromWindow = export("user32.dll", "MonitorFromWindow")
+@GetMonitorInfoW = export("user32.dll", "GetMonitorInfoW")
+@GetSystemMetrics = export("user32.dll", "GetSystemMetrics")
+@GetWindowLongA = export("user32.dll", "GetWindowLongA")
+@SetWindowLongA = export("user32.dll", "SetWindowLongA")
+@GetWindowRect = export("user32.dll", "GetWindowRect")
+@GetClientRect = export("user32.dll", "GetClientRect")
+@SetWindowPos = export("user32.dll", "SetWindowPos")
+@GetModuleFileNameA = export("kernel32.dll", "GetModuleFileNameA")
+@GetEnvironmentVariableA = export("kernel32.dll", "GetEnvironmentVariableA")
+@CreateFileA = export("kernel32.dll", "CreateFileA")
+@WriteFile = export("kernel32.dll", "WriteFile")
+@FlushFileBuffers = export("kernel32.dll", "FlushFileBuffers")
+@CloseHandle = export("kernel32.dll", "CloseHandle")
+@MoveFileExA = export("kernel32.dll", "MoveFileExA")
+@CopyFileA = export("kernel32.dll", "CopyFileA")
+@DeleteFileA = export("kernel32.dll", "DeleteFileA")
+@GetFileAttributesA = export("kernel32.dll", "GetFileAttributesA")
+@SetFileAttributesA = export("kernel32.dll", "SetFileAttributesA")
+@GetFileAttributesExA = export("kernel32.dll", "GetFileAttributesExA")
+@GetLastError = export("kernel32.dll", "GetLastError")
+@GetDiskFreeSpaceExA = export("kernel32.dll", "GetDiskFreeSpaceExA")
+@SHCreateDirectoryExA = export("shell32.dll", "SHCreateDirectoryExA")
+
+; ============================================================================
+; 0. LIVE STATE FLAGS & BACKGROUND SYNC (ZERO-OVERHEAD NATIVE CODECAVE SUPPORT)
+; ============================================================================
+; @ModLiveFlags (va(0x14133BE00), 64 bytes in writable zero tail of .arch):
+;   +0x00 (u8)  : $InfiniteFieldRings (0/1)
+;   +0x01 (u8)  : $UnlockAllBattleTrophies (0/1)
+;   +0x02 (u8)  : $UnlockAllDifficulties (0/1)
+;   +0x03 (u8)  : $Always99CP (0/1)
+;   +0x04 (u8)  : $AlwaysEnableHarvestPoints (0/1)
+;   +0x05 (u8)  : $CustomBonusBoard (0/1)
+;   +0x0B (u8)  : $BorderlessWindow (0/1)
+;   +0x10 (u32) : clamp(int($FieldMoveSpeedPercent), 100, 1000)
+;   +0x14 (f32) : clamp(int($FieldMoveSpeedPercent), 100, 1000) / 100.0
+;   +0x20 (u8)  : displayDirty (1 = run Window_SyncDisplayMode_SlowHandler once)
+
+[Patch]
+name = "LiveFlag_Init_InfiniteFieldRings"
+target = @ModLiveFlags
+offset = 0x00
+u8 = select($InfiniteFieldRings == 1, 1, 0)
+
+[Patch]
+name = "LiveFlag_Init_UnlockAllBattleTrophies"
+target = @ModLiveFlags
+offset = 0x01
+u8 = select($UnlockAllBattleTrophies == 1, 1, 0)
+
+[Patch]
+name = "LiveFlag_Init_UnlockAllDifficulties"
+target = @ModLiveFlags
+offset = 0x02
+u8 = select($UnlockAllDifficulties == 1, 1, 0)
+
+[Patch]
+name = "LiveFlag_Init_Always99CP"
+target = @ModLiveFlags
+offset = 0x03
+u8 = select($Always99CP == 1, 1, 0)
+
+[Patch]
+name = "LiveFlag_Init_AlwaysEnableHarvestPoints"
+target = @ModLiveFlags
+offset = 0x04
+u8 = select($AlwaysEnableHarvestPoints == 1, 1, 0)
+
+[Patch]
+name = "LiveFlag_Init_CustomBonusBoard"
+target = @ModLiveFlags
+offset = 0x05
+u8 = select($CustomBonusBoard == 1, 1, 0)
+
+[Patch]
+name = "LiveFlag_Init_BorderlessWindow"
+target = @ModLiveFlags
+offset = 0x0B
+u8 = select($BorderlessWindow == 1, 1, 0)
+
+[Patch]
+name = "LiveFlag_Init_FieldMoveSpeedPercent"
+target = @ModLiveFlags
+offset = 0x10
+u32 = clamp(int($FieldMoveSpeedPercent), 100, 1000)
+
+[Patch]
+name = "LiveFlag_Init_FieldMoveSpeedMult"
+target = @ModLiveFlags
+offset = 0x14
+f32 = clamp(int($FieldMoveSpeedPercent), 100, 1000) / 100.0
+
+[Patch]
+name = "LiveFlag_Init_DisplayDirty"
+target = @ModLiveFlags
+offset = 0x20
+u8 = 1
+
+[Tick]
+name = "LiveSettingsSync"
+interval_ms = 100
+code = {
+    lf = @ModLiveFlags
+    u8[lf + 0x00] = select($InfiniteFieldRings == 1, 1, 0)
+    u8[lf + 0x01] = select($UnlockAllBattleTrophies == 1, 1, 0)
+    u8[lf + 0x02] = select($UnlockAllDifficulties == 1, 1, 0)
+    u8[lf + 0x03] = select($Always99CP == 1, 1, 0)
+    u8[lf + 0x04] = select($AlwaysEnableHarvestPoints == 1, 1, 0)
+    u8[lf + 0x05] = select($CustomBonusBoard == 1, 1, 0)
+
+    wantBorderless = select($BorderlessWindow == 1, 1, 0)
+    u8[lf + 0x0B] = wantBorderless
+
+    spd = clamp(int($FieldMoveSpeedPercent), 100, 1000)
+    u32[lf + 0x10] = spd
+    f32[lf + 0x14] = spd / 100.0
+
+    b = buf(30, 512)
+    gameRes = clamp(int($GameResolution), 0, 8)
+    cfgW = int($BorderlessWidth)
+    cfgH = int($BorderlessHeight)
+    usePos = select($BorderlessUseCustomPos == 1, 1, 0)
+    posX = int($BorderlessPosX)
+    posY = int($BorderlessPosY)
+
+    if (u32[b + 240] == 0 || i32[b + 244] != wantBorderless || i32[b + 248] != gameRes || i32[b + 252] != cfgW || i32[b + 256] != cfgH || i32[b + 260] != usePos || i32[b + 264] != posX || i32[b + 268] != posY) {
+        u32[b + 240] = 1
+        i32[b + 244] = wantBorderless
+        i32[b + 248] = gameRes
+        i32[b + 252] = cfgW
+        i32[b + 256] = cfgH
+        i32[b + 260] = usePos
+        i32[b + 264] = posX
+        i32[b + 268] = posY
+        u8[lf + 0x20] = 1
+    }
+
+    now = tick_ms()
+    if (gameRes >= 1 && u32[b + 200] != gameRes && (now - u64[b + 280]) >= 500) {
+        u64[b + 280] = now
+        u8[lf + 0x20] = 1
+    }
+
+    if (wantBorderless == 1 && (now - u64[b + 288]) >= 2000) {
+        u64[b + 288] = now
+        winMgr = ptr[@WindowMgrPtr]
+        if (winMgr != 0) {
+            hwnd = ptr[winMgr + 0x28]
+            dispMode = i32[winMgr + 0x281278]
+            fnIsWin = @IsWindow
+            fnIsIconic = @IsIconic
+            fnGetWL = @GetWindowLongA
+            if (hwnd != 0 && (dispMode == 0 || dispMode == 1) && call(fnIsWin, hwnd) != 0 && call(fnIsIconic, hwnd) == 0) {
+                curStyle = call(fnGetWL, hwnd, -16) & 0xFFFFFFFF
+                if ((curStyle & 0x80CF0000) != 0x80000000) {
+                    u8[lf + 0x20] = 1
+                }
+            }
+        }
+    }
+}
+
+; ============================================================================
+; 1. MAX ITEM LIMIT (20 -> 255)
+; ============================================================================
+
+[Codecave]
+name = "FindFreeSlot_32BitSumCompare"
+if = $MaxItemLimit > 20
+target = va(0x14076853D)
+expected = "41 0F B6 8C C1 05 71 02 00"
+stolen = 9
+asm = {
+    movzx ecx, byte ptr [r9 + rax*8 + 0x27105]
+    movzx eax, byte ptr [r9 + rax*8 + 0x27104]
+    add ecx, eax
+    movzx eax, r8w
+    cmp ecx, $MaxItemLimit
+    jae .full
+    movzx eax, dx
+.full:
+    ret
+}
+
+[Codecave]
+name = "CountItemsLinkedList_CapStackArray20"
+if = $MaxItemLimit > 20
+target = va(0x140769F57)
+expected = "4D 85 D2 74 07 49 89 12 49 83 C2 08 41 FF C0"
+stolen = 15
+asm = {
+    test r10, r10
+    je .inc_cnt
+    cmp r8d, 20
+    jae .cap_exit
+    mov qword ptr [r10], rdx
+    add r10, 8
+.inc_cnt:
+    inc r8d
+    jmp resume
+.cap_exit:
+    jmp @CountItemsExit
+}
+
+[Hook]
+name = "RemoveItemSlot_O1Space"
+if = $MaxItemLimit > 20
+target = va(0x140769A90)
+expected = "41 57 48 81 EC D0 00 00"
+on_enter = {
+    inv = arg1
+    itemId = arg2 & 0xFFFF
+    preferClean = arg3 & 0xFF
+    idMinus1 = (itemId - 1) & 0xFFFF
+    if (inv == 0 || idMinus1 > 0x577) {
+        return_val(0)
+    } else {
+        curSlot = u16[inv + itemId * 8 + 0x270F8]
+        firstPtr = 0
+        lastZeroPtr = 0
+        minSubPtr = 0
+        minSubVal = 0x15
+        while (curSlot != 0) {
+            slotPtr = 0
+            slotMinus1 = (curSlot - 1) & 0xFFFF
+            if (slotMinus1 <= 0x4E20) {
+                slotPtr = inv + slotMinus1 * 4
+            }
+            if (slotPtr == 0) {
+                curSlot = 0
+            } else {
+                word0 = u16[slotPtr]
+                if (((word0 >> 11) & 0xF) == 0) {
+                    if (firstPtr == 0) {
+                        firstPtr = slotPtr
+                    }
+                    if (preferClean != 0) {
+                        sub = call(@GetSubIndex, slotPtr) & 0xFF
+                        if (sub == 0) {
+                            lastZeroPtr = slotPtr
+                        } else {
+                            if (lastZeroPtr == 0 && sub < minSubVal) {
+                                minSubVal = sub
+                                minSubPtr = slotPtr
+                            }
+                        }
+                    }
+                }
+                curSlot = u16[inv + curSlot * 4 + 0x1387E]
+            }
+        }
+        if (firstPtr == 0) {
+            return_val(0)
+        } else {
+            chosen = firstPtr
+            if (preferClean != 0) {
+                if (lastZeroPtr != 0) {
+                    chosen = lastZeroPtr
+                } else {
+                    if (minSubPtr != 0) {
+                        chosen = minSubPtr
+                    }
+                }
+            }
+            slotIdx = call(@GetSlotIndex, chosen) & 0xFFFF
+            freed = call(@FreeSlotByIndex, inv, slotIdx, 1) & 0xFF
+            return_val(freed)
+        }
+    }
+}
+
+[Patch]
+name = "ItemLimit_Cmp1_68CCF2"
+if = $MaxItemLimit > 20
+target = va(0x14068CCF2)
+expected = "3C 14 75 2C"
+offset = 1
+u8 = clamp(int($MaxItemLimit), 20, 255)
+
+[Patch]
+name = "ItemLimit_Cmp2_6C1BCD"
+if = $MaxItemLimit > 20
+target = va(0x1406C1BCD)
+expected = "3C 14 75 17"
+offset = 1
+u8 = clamp(int($MaxItemLimit), 20, 255)
+
+[Patch]
+name = "ItemLimit_Cmp3_6E19E1"
+if = $MaxItemLimit > 20
+target = va(0x1406E19E1)
+expected = "3C 14 75 07"
+offset = 1
+u8 = clamp(int($MaxItemLimit), 20, 255)
+
+[Patch]
+name = "ItemLimit_Cmp4_6F1A72"
+if = $MaxItemLimit > 20
+target = va(0x1406F1A72)
+expected = "41 B8 14 00 00 00"
+offset = 2
+u8 = clamp(int($MaxItemLimit), 20, 255)
+
+[Patch]
+name = "ItemLimit_Cmp5_6F1CA9"
+if = $MaxItemLimit > 20
+target = va(0x1406F1CA9)
+expected = "B8 14 00 00 00"
+offset = 1
+u8 = clamp(int($MaxItemLimit), 20, 255)
+
+[Patch]
+name = "ItemLimit_Cmp6_6F338B"
+if = $MaxItemLimit > 20
+target = va(0x1406F338B)
+expected = "B8 14 00 00 00"
+offset = 1
+u8 = clamp(int($MaxItemLimit), 20, 255)
+
+[Patch]
+name = "ItemLimit_Cmp7_701177"
+if = $MaxItemLimit > 20
+target = va(0x140701177)
+expected = "BB 14 00 00 00"
+offset = 1
+u8 = clamp(int($MaxItemLimit), 20, 255)
+
+[Patch]
+name = "ItemLimit_Cmp8_706CB1"
+if = $MaxItemLimit > 20
+target = va(0x140706CB1)
+expected = "41 B8 14 00 00 00"
+offset = 2
+u8 = clamp(int($MaxItemLimit), 20, 255)
+
+[Patch]
+name = "MenuItemRecord_AllocSize"
+if = $MaxItemLimit > 20
+target = va(0x140769FF4)
+expected = "B9 68 97 03 00"
+offset = 1
+u32 = 0x002BF3C8
+
+[Patch]
+name = "MenuItemRecord_Stride"
+if = $MaxItemLimit > 20
+target = va(0x14076A63E)
+expected = "48 69 C0 A8 00 00 00"
+offset = 3
+u32 = 0x00000808
+
+[Hook]
+name = "SynthesisPicker_Cap20"
+if = $MaxItemLimit > 20
+target = va(0x140746878)
+call_site = true
+expected = "E8 03 0F 00 00"
+on_enter = {
+    if ((r8d & 0x80000000) == 0 && r8d > 20) {
+        r8d = 20
+    }
+}
+
+[Codecave]
+name = "ItemLimit_CmpEaxDetour"
+if = $MaxItemLimit > 20
+target = va(0x14069F70F)
+expected = "83 F8 14 75 12"
+stolen = 5
+asm = {
+    cmp eax, $MaxItemLimit
+    jne .not_eq
+    jmp resume
+.not_eq:
+    jmp va(0x14069F726)
+}
+
+[Codecave]
+name = "ItemLimit_CmpEcxDetour"
+if = $MaxItemLimit > 20
+target = va(0x1407D7A87)
+expected = "83 F9 14 7F 08"
+stolen = 5
+asm = {
+    cmp ecx, $MaxItemLimit
+    jg .greater
+    jmp resume
+.greater:
+    jmp va(0x1407D7A94)
+}
+
+; ============================================================================
+; 2. MONSTER 100% DROPS, DROP ALL SLOTS & -OLOGY BYPASS
+; ============================================================================
+
+[Hook]
+name = "MonsterDrops_BypassOlogy"
+target = va(0x1405213E4)
+expected = "85 D2 0F B6 CB"
+on_enter = {
+    if ($GuaranteedDrops == 1 && $BypassOlogyRequirement == 1) {
+        edx = esi & 0xFFFFFFFF
+        jump(@DropCalcRate)
+    }
+}
+
+[Hook]
+name = "MonsterDrops_100PercentRoll"
+target = va(0x14052140A)
+expected = "6B D2 64 2B CA"
+on_enter = {
+    if ($GuaranteedDrops == 1) {
+        jump(@DropAwardItem)
+    }
+}
+
+[Hook]
+name = "MonsterDrops_OverflowToInventory"
+target = va(0x14052142C)
+expected = "49 63 44 24 6C 83 F8 08"
+on_enter = {
+    if ($GuaranteedDrops == 1 && $DropAllSlots == 1) {
+        cnt = i32[r12 + 0x6C]
+        itemId = u32[r15 + rdi * 4 + 0x2C] & 0xFFFF
+        if (cnt >= 0 && cnt < 8) {
+            u32[r12 + cnt * 4 + 0x4C] = itemId
+            i32[r12 + 0x6C] = cnt + 1
+        } else {
+            if (itemId != 0) {
+                inv = call(@GetInventory)
+                if (inv != 0) {
+                    call(@AddItemSlot, inv, itemId, 1, 0, 1)
+                }
+            }
+        }
+        jump(@DropLoopNext)
+    }
+}
+
+[Hook]
+name = "MonsterDrops_ContinueAllSlots"
+target = va(0x1405214C1)
+expected = "8B 4C 24 20 48 8B 54 24 30"
+on_enter = {
+    if ($GuaranteedDrops == 1 && $DropAllSlots == 1 && rdi < 5) {
+        jump(@DropContinueLoop)
+    }
+}
+
+; ============================================================================
+; 3. HARVESTING & MINING
+; ============================================================================
+
+[Codecave]
+name = "Harvest_CanUseNode"
+target = va(0x1407AF0B0)
+expected = "48 89 5C 24 08"
+stolen = 5
+asm = {
+    mov rax, @ModLiveFlags
+    cmp byte ptr [rax + 0x04], 1
+    jne .vanilla
+    mov eax, 1
+    ret
+.vanilla:
+    emit_stolen
+    jmp resume
+}
+
+[Hook]
+name = "Harvest_SkillLevel"
+target = va(0x1407D7801)
+call_site = true
+expected = "E8 1A 7E F8 FF"
+on_enter = {
+    if ($AlwaysLv10HarvestSkill == 1) {
+        return_val(10)
+    } else {
+        if ($AlwaysEnableHarvestPoints == 1) {
+            if (arg1 == 0) {
+                return_val(1)
+            } else {
+                lv = call(@GetCharSkillLevel, arg1, arg2 & 0xFFFFFFFF)
+                s_lv = select((lv & 0x8000) != 0, lv - 0x10000, lv & 0xFFFF)
+                if (s_lv > 0) {
+                    return_val(s_lv)
+                } else {
+                    return_val(1)
+                }
+            }
+        }
+    }
+}
+
+; ============================================================================
+; 4. PROGRESSION UNLOCKS (BATTLE TROPHIES & DIFFICULTIES)
+; ============================================================================
+
+[Codecave]
+name = "Unlock_AllBattleTrophies"
+target = va(0x140756070)
+expected = "8D 51 63 B8 1F 85 EB 51"
+stolen = 8
+asm = {
+    mov rax, @ModLiveFlags
+    cmp byte ptr [rax + 0x01], 1
+    jne .vanilla
+    test ecx, ecx
+    jle .ret_zero
+    cmp ecx, 900
+    jg .ret_zero
+    mov eax, 1
+    ret
+.ret_zero:
+    xor eax, eax
+    ret
+.vanilla:
+    emit_stolen
+    jmp resume
+}
+
+[Codecave]
+name = "Unlock_AllDifficulties"
+target = va(0x140754B80)
+expected = "85 C9 74 42 FF C9"
+stolen = 6
+asm = {
+    mov rax, @ModLiveFlags
+    cmp byte ptr [rax + 0x02], 1
+    jne .vanilla
+    mov eax, 1
+    ret
+.vanilla:
+    test ecx, ecx
+    je @DiffUnlockCase0
+    dec ecx
+    jmp resume
+}
+
+; ============================================================================
+; 5. CUSTOM BONUS BOARD & REWARD MULTIPLIERS (EXP, FOL, SP)
+; ============================================================================
+
+[Hook]
+name = "BonusBoard_InitBattleFromConfig"
+target = va(0x1404F8D5E)
+call_site = true
+expected = "E8 BD D3 25 00"
+on_enter = {
+    if ($CustomBonusBoard == 1) {
+        c0 = clamp(int($BonusBoardBlueJewels), 0, 999)
+        c1 = clamp(int($BonusBoardYellowJewels), 0, 999)
+        c2 = clamp(int($BonusBoardPinkJewels), 0, 999)
+        c3 = clamp(int($BonusBoardGreenJewels), 0, 999)
+        total = c0 + c1 + c2 + c3
+        b = buf(10, 64)
+        memset(b, 0, 16)
+        if (total > 0) {
+            v0 = 0; v1 = 0; v2 = 0; v3 = 0
+            if (total <= 14) {
+                v0 = c0; v1 = c1; v2 = c2; v3 = c3
+            } else {
+                assigned = 0
+                e0 = 0; e1 = 0; e2 = 0; e3 = 0
+                if (c0 > 0) { v0 = 1; assigned = assigned + 1; e0 = c0 - 1 }
+                if (c1 > 0) { v1 = 1; assigned = assigned + 1; e1 = c1 - 1 }
+                if (c2 > 0) { v2 = 1; assigned = assigned + 1; e2 = c2 - 1 }
+                if (c3 > 0) { v3 = 1; assigned = assigned + 1; e3 = c3 - 1 }
+                extraTotal = e0 + e1 + e2 + e3
+                rem = select(assigned < 14, 14 - assigned, 0)
+                if (rem > 0 && extraTotal > 0) {
+                    n0 = e0 * rem; s0 = int(n0 / extraTotal); v0 = v0 + s0; r0 = n0 % extraTotal
+                    n1 = e1 * rem; s1 = int(n1 / extraTotal); v1 = v1 + s1; r1 = n1 % extraTotal
+                    n2 = e2 * rem; s2 = int(n2 / extraTotal); v2 = v2 + s2; r2 = n2 % extraTotal
+                    n3 = e3 * rem; s3 = int(n3 / extraTotal); v3 = v3 + s3; r3 = n3 % extraTotal
+                    given = s0 + s1 + s2 + s3
+                    while (given < rem) {
+                        bestIdx = -1
+                        bestRem = -1
+                        if (e0 > 0 && r0 > bestRem) { bestIdx = 0; bestRem = r0 }
+                        if (e1 > 0 && r1 > bestRem) { bestIdx = 1; bestRem = r1 }
+                        if (e2 > 0 && r2 > bestRem) { bestIdx = 2; bestRem = r2 }
+                        if (e3 > 0 && r3 > bestRem) { bestIdx = 3; bestRem = r3 }
+                        if (bestIdx < 0) {
+                            given = rem
+                        } else {
+                            if (bestIdx == 0) { v0 = v0 + 1; r0 = -1 }
+                            if (bestIdx == 1) { v1 = v1 + 1; r1 = -1 }
+                            if (bestIdx == 2) { v2 = v2 + 1; r2 = -1 }
+                            if (bestIdx == 3) { v3 = v3 + 1; r3 = -1 }
+                            given = given + 1
+                        }
+                    }
+                }
+            }
+            w = 0
+            i = 0; while (i < v0 && w < 14) { u8[b + w] = 1; w = w + 1; i = i + 1 }
+            i = 0; while (i < v1 && w < 14) { u8[b + w] = 2; w = w + 1; i = i + 1 }
+            i = 0; while (i < v2 && w < 14) { u8[b + w] = 3; w = w + 1; i = i + 1 }
+            i = 0; while (i < v3 && w < 14) { u8[b + w] = 4; w = w + 1; i = i + 1 }
+        }
+        return_val(b)
+    }
+}
+
+[Codecave]
+name = "BonusBoard_SkipMidBattleAdd"
+target = va(0x140500CA9)
+expected = "80 78 19 00 0F 85 EC 00 00 00"
+stolen = 10
+asm = {
+    push rcx
+    mov rcx, @ModLiveFlags
+    cmp byte ptr [rcx + 0x05], 1
+    pop rcx
+    je @AwardJewelSkip
+    cmp byte ptr [rax + 0x19], 0
+    jne @AwardJewelSkip
+    jmp resume
+}
+
+[Codecave]
+name = "BonusBoard_LockClearAll"
+target = va(0x140563A90)
+expected = "48 89 5C 24 08"
+stolen = 5
+asm = {
+    mov rax, @ModLiveFlags
+    cmp byte ptr [rax + 0x05], 1
+    jne .vanilla
+    xor eax, eax
+    ret
+.vanilla:
+    emit_stolen
+    jmp resume
+}
+
+[Codecave]
+name = "BonusBoard_LockBreakHalf"
+target = va(0x140563B20)
+expected = "40 53 55 41 57"
+stolen = 5
+asm = {
+    mov rax, @ModLiveFlags
+    cmp byte ptr [rax + 0x05], 1
+    jne .vanilla
+    xor eax, eax
+    ret
+.vanilla:
+    emit_stolen
+    jmp resume
+}
+
+[Hook]
+name = "BonusBoard_BattleRewardTally"
+target = va(0x14053054B)
+expected = "48 8D 50 0C 33 C0 44 8D 40 07"
+on_enter = {
+    if ($CustomBonusBoard == 1) {
+        i32[rbp - 0x40] = 0
+        i32[rbp - 0x3C] = clamp(int($BonusBoardBlueJewels), 0, 999)
+        i32[rbp - 0x38] = clamp(int($BonusBoardYellowJewels), 0, 999)
+        i32[rbp - 0x34] = clamp(int($BonusBoardPinkJewels), 0, 999)
+        i32[rbp - 0x30] = clamp(int($BonusBoardGreenJewels), 0, 999)
+        jump(@BattleRewardPinkStart)
+    }
+}
+
+[Hook]
+name = "BattleReward_ExpCalcAndScale"
+target = va(0x140530694)
+expected = "8B 4D C4 8D 14 89 8D 0C 50"
+on_enter = {
+    expMult = max(0.0, float($ExpMultiplier))
+    if ($CustomBonusBoard == 1 || abs(expMult - 1.0) > 0.000001) {
+        rawExp = r8 & 0xFFFFFFFF
+        partyPct = r14 & 0xFFFFFFFF
+        blueCount = u32[rbp - 0x3C]
+        ambushPct = u32[rsi + 0x54]
+
+        partyBonus = int((rawExp * partyPct + 50) / 100)
+        maxParty = select(rawExp >= 999999999, 0, 999999999 - rawExp)
+        if (partyBonus > maxParty) { partyBonus = maxParty }
+        baseExp = rawExp + partyBonus
+
+        totalBonusPct = ambushPct + blueCount * 10
+        bonusExp = int((rawExp * totalBonusPct + 50) / 100)
+        maxBonus = select(baseExp >= 999999999, 0, 999999999 - baseExp)
+        if (bonusExp > maxBonus) { bonusExp = maxBonus }
+
+        if (abs(expMult - 1.0) > 0.000001) {
+            baseExp = clamp(round(baseExp * expMult), 0, 999999999)
+            bonusExp = clamp(round(bonusExp * expMult), 0, 999999999 - baseExp)
+        }
+
+        u32[rsi + 0x44] = baseExp
+        u32[rsi + 0x48] = bonusExp
+        jump(@BattleRewardExpDone)
+    }
+}
+
+[Hook]
+name = "BonusBoard_ResultUI"
+target = va(0x14052EE53)
+call_site = true
+expected = "E8 68 44 10 00"
+on_enter = {
+    if ($CustomBonusBoard == 1 && arg2 != 0) {
+        i32[arg2 + 0] = 0
+        i32[arg2 + 4] = clamp(int($BonusBoardBlueJewels), 0, 999)
+        i32[arg2 + 8] = clamp(int($BonusBoardYellowJewels), 0, 999)
+        i32[arg2 + 12] = clamp(int($BonusBoardPinkJewels), 0, 999)
+        i32[arg2 + 16] = clamp(int($BonusBoardGreenJewels), 0, 999)
+    }
+}
+
+[Hook]
+name = "BattleReward_FolScale"
+target = va(0x14053074E)
+call_site = true
+expected = "E8 9D 5C 22 00"
+on_enter = {
+    folMult = max(0.0, float($FolMultiplier))
+    if (abs(folMult - 1.0) > 0.000001 && rsi != 0) {
+        sBase = clamp(round(u32[rsi + 0x4C] * folMult), 0, 99999999)
+        sBonus = clamp(round(u32[rsi + 0x50] * folMult), 0, 99999999 - sBase)
+        u32[rsi + 0x4C] = sBase
+        u32[rsi + 0x50] = sBonus
+    }
+}
+
+[Hook]
+name = "ChestFol_Scale"
+target = va(0x1407B067B)
+expected = "E8 70 5D FA FF 03 03"
+on_enter = {
+    folMult = max(0.0, float($FolMultiplier))
+    if (abs(folMult - 1.0) > 0.000001) {
+        cur = call(@GetFol) & 0xFFFFFFFF
+        rawFol = i32[rbx]
+        if (rawFol <= 0) {
+            eax = clamp(cur + rawFol, 0, 99999999)
+        } else {
+            addFol = clamp(round(rawFol * folMult), 0, 99999999)
+            eax = clamp(cur + addFol, 0, 99999999)
+        }
+        jump(@ChestFolDone)
+    }
+}
+
+[Hook]
+name = "BattlePartySP_Scale"
+target = va(0x1405307ED)
+expected = "E8 3E 5C 22 00 03 45 D0"
+on_enter = {
+    spMult = max(0.0, float($SpMultiplier))
+    if (abs(spMult - 1.0) > 0.000001) {
+        cur = call(@GetPartySP) & 0xFFFFFFFF
+        rawSp = i32[rbp - 0x30]
+        if (rawSp <= 0) {
+            eax = cur
+        } else {
+            addSp = clamp(round(rawSp * spMult), 0, 9999)
+            eax = clamp(cur + addSp, 0, 9999)
+        }
+        jump(@BattlePartySpDone)
+    }
+}
+
+[Hook]
+name = "LevelUpSP_Scale"
+target = va(0x140776962)
+expected = "0F B6 44 11 0C"
+on_enter = {
+    spMult = max(0.0, float($SpMultiplier))
+    if (abs(spMult - 1.0) > 0.000001) {
+        rawSp = u8[rcx + rdx + 0x0C]
+        eax = clamp(round(rawSp * spMult), 0, 9999)
+        skip_original()
+    }
+}
+
+[Hook]
+name = "FieldReward_Scale"
+target = va(0x1407DE150)
+expected = "48 89 5C 24 20"
+on_enter = {
+    expMult = max(0.0, float($ExpMultiplier))
+    spMult = max(0.0, float($SpMultiplier))
+    if (abs(expMult - 1.0) > 0.000001 && (edx & 0x80000000) == 0 && edx > 0) {
+        edx = clamp(round(edx * expMult), 0, 999999999)
+    }
+    spVal = r8d & 0xFFFF
+    if (abs(spMult - 1.0) > 0.000001 && spVal > 0) {
+        r8d = clamp(round(spVal * spMult), 0, 9999)
+    }
+}
+
+; ============================================================================
+; 6. MONSTER DATA KILL MULTIPLIER
+; ============================================================================
+
+[Hook]
+name = "MonsterKillCount_PerEnemy"
+target = va(0x1405308D0)
+call_site = true
+expected = "E8 2B 18 24 00"
+on_enter = {
+    k = clamp(int($KillsPerDefeatedEnemy), 1, 9999)
+    if (k > 1) {
+        r8d = k
+    }
+}
+
+; ============================================================================
+; 7. UNLOCK ALL RECIPES AT 1 FOL COST
+; ============================================================================
+
+[Patch]
+name = "Craft_IsRecipeUnlocked"
+if = $UnlockAllRecipes1Fol == 1
+target = va(0x140774CD0)
+expected = "B8 D9 02 00 00 66 3B C2 73 03 32 C0 C3 0F B7 C2 0F B6 84 08 F8 EB 05 00 C3"
+offset = 13
+bytes = "B0 01 C3"
+
+[Patch]
+name = "Craft_GetCategoryRecipes"
+if = $UnlockAllRecipes1Fol == 1
+target = va(0x1407735D0)
+expected = "84 DB 75 13 66 44 3B DA 72 41"
+offset = 2
+u8 = 0xEB
+
+[Patch]
+name = "Craft_HideMaterialRowsUI"
+if = $UnlockAllRecipes1Fol == 1
+target = va(0x1406B6A0B)
+expected = "66 85 F6 75 13 49 8B 06 33 D2"
+offset = 3
+nop = 2
+
+[Patch]
+name = "Craft_BypassSkillLevel"
+if = $UnlockAllRecipes1Fol == 1
+target = va(0x1449FA0B0)
+expected = "48 83 EC 28 80 79 7C 00 0F 84 87 00 00 00 30 C0 48 83 C4 28 C3"
+bytes = "31 C0 80 79 7C 00 75 06 48 85 D2 0F 95 C0 C3"
+
+[Patch]
+name = "Craft_CanCraftSpaceLimit"
+if = $UnlockAllRecipes1Fol == 1
+target = va(0x1449F6CF4)
+expected = "E8 07 D4 C8 FB 3C 14 0F 95 D0"
+offset = 6
+u8 = clamp(int($MaxItemLimit), 20, 255)
+
+[Patch]
+name = "Craft_CanCraftSpaceUnsignedCmp"
+if = $UnlockAllRecipes1Fol == 1
+target = va(0x1449F6CF4)
+expected = "E8 07 D4 C8 FB"
+offset = 7
+bytes = "0F 92 C0"
+
+[Hook]
+name = "Craft_ICSelectHasFolForCraft"
+if = $UnlockAllRecipes1Fol == 1
+target = va(0x1449F8430)
+expected = "53 48 83 EC 20 80 79 7C 00"
+on_enter = {
+    if (arg1 == 0 || arg2 == 0 || u8[arg1 + 0x7C] != 0) {
+        return_val(0)
+    } else {
+        fol = call(@GetFol) & 0xFFFFFFFF
+        return_val(select(fol >= 1, 1, 0))
+    }
+}
+
+[Codecave]
+name = "Craft_QtyCapByFol"
+if = $UnlockAllRecipes1Fol == 1
+target = va(0x14070118A)
+expected = "45 33 E4 0F 1F 00 44 0F B7 47 FE"
+stolen = 6
+asm = {
+    xor r12d, r12d
+    test ebx, ebx
+    jg .chk_fol
+    xor ebx, ebx
+    jmp @CraftQtyCapResume
+.chk_fol:
+    call @GetFol
+    cmp ebx, eax
+    jbe .ok
+    mov ebx, eax
+.ok:
+    jmp @CraftQtyCapResume
+}
+
+[Hook]
+name = "Craft_Consume1FolPerItem"
+if = $UnlockAllRecipes1Fol == 1
+target = va(0x1406A3370)
+expected = "48 8B 8F B8 06 00 00 0F B7 74 29 1C"
+on_enter = {
+    qty = i32[rdi + 0x6C0]
+    if (qty > 0) {
+        cur = call(@GetFol) & 0xFFFFFFFF
+        nextFol = select(cur > qty, cur - qty, 0)
+        call(@SetFol, nextFol)
+    }
+    jump(@CraftConsumeResume)
+}
+
+; ============================================================================
+; 8. BOSS ALWAYS WEAKSPOT DAMAGE
+; ============================================================================
+
+[Patch]
+name = "Weakspot_CCm001_ArmarosMult"
+if = $AlwaysWeakspotDamage == 1
+target = va(0x143911EA0)
+expected = "53 48 83 EC 20 49 8B 58 28"
+bytes = "F3 0F 10 05 EC B7 FF FC C3"
+
+[Patch]
+name = "Weakspot_CCm002_BarachielMult"
+if = $AlwaysWeakspotDamage == 1
+target = va(0x1439203A0)
+expected = "48 89 5C 24 08 48 89 74 24"
+bytes = "F3 0F 10 05 EC D2 FE FC C3"
+
+[Patch]
+name = "Weakspot_CCm003_SaharielMult"
+if = $AlwaysWeakspotDamage == 1
+target = va(0x1405C1380)
+expected = "48 89 5C 24 08 57 48 83 EC"
+bytes = "F3 0F 10 05 0C C3 34 00 C3"
+
+[Patch]
+name = "Weakspot_CCm004_TamielMult"
+if = $AlwaysWeakspotDamage == 1
+target = va(0x1405C22C0)
+expected = "48 89 5C 24 08 57 48 83 EC"
+bytes = "F3 0F 10 05 CC B3 34 00 C3"
+
+[Patch]
+name = "Weakspot_CCm006_KokabielMult"
+if = $AlwaysWeakspotDamage == 1
+target = va(0x1439B5710)
+expected = "80 B9 88 30 01 00 00 0F 84"
+bytes = "F3 0F 10 05 7C 7F F5 FC C3"
+
+[Patch]
+name = "Weakspot_CCm008_ArmarosManifestMult"
+if = $AlwaysWeakspotDamage == 1
+target = va(0x1405CF590)
+expected = "4C 8B C9 49 8B 48 28 41 83"
+bytes = "E9 BB 27 00 00"
+
+[Patch]
+name = "Weakspot_CCm008_NoSubcoreClamp"
+if = $AlwaysWeakspotDamage == 1
+target = va(0x1439D4430)
+expected = "48 8B 42 28 44 0F B7 40 06"
+bytes = "C3"
+
+[Patch]
+name = "Weakspot_CCm008_SkipDeflectSpark"
+if = $AlwaysWeakspotDamage == 1
+target = va(0x1405CEF11)
+expected = "75 2F"
+bytes = "EB 2F"
+
+[Patch]
+name = "Weakspot_CCm002_Stagger"
+if = $AlwaysWeakspotDamage == 1
+target = va(0x143990700)
+expected = "53 48 83 EC 20 80"
+bytes = "B0 01 C3"
+
+[Patch]
+name = "Weakspot_CCm003_Stagger"
+if = $AlwaysWeakspotDamage == 1
+target = va(0x1405C15A0)
+expected = "40 53 48 83 EC 20"
+bytes = "B0 01 C3"
+
+[Patch]
+name = "Weakspot_CCm004_Stagger"
+if = $AlwaysWeakspotDamage == 1
+target = va(0x1405C2430)
+expected = "40 53 48 83 EC 20"
+bytes = "B0 01 C3"
+
+[Patch]
+name = "Weakspot_CCm006_Stagger"
+if = $AlwaysWeakspotDamage == 1
+target = va(0x1405C6B80)
+expected = "0F B6 81 88 30 01 00 C3"
+bytes = "B0 01 C3"
+
+[Patch]
+name = "Weakspot_BattleTrophyCheck"
+if = $AlwaysWeakspotDamage == 1
+target = va(0x1405539BF)
+expected = "74 35"
+nop = 2
+
+; ============================================================================
+; 9. INFINITE FIELD RINGS
+; ============================================================================
+
+[Codecave]
+name = "FieldRings_OwnedBitmask"
+target = va(0x1407AFAA0)
+expected = "40 57 48 83 EC 20"
+stolen = 6
+asm = {
+    mov rax, @ModLiveFlags
+    cmp byte ptr [rax], 1
+    jne .vanilla
+    mov eax, 0x7F
+    ret
+.vanilla:
+    emit_stolen
+    jmp resume
+}
+
+[Codecave]
+name = "FieldRings_MaxCharges"
+target = va(0x140761AA0)
+expected = "49 63 C0 48 05 20 01 00 00"
+stolen = 9
+asm = {
+    cmp r8d, 0x28
+    jb .vanilla
+    cmp r8d, 0x2E
+    ja .vanilla
+    mov rax, @ModLiveFlags
+    cmp byte ptr [rax], 1
+    jne .vanilla
+    test rcx, rcx
+    je .vanilla
+    test rdx, rdx
+    je .vanilla
+    push rbx
+    push rsi
+    push rdi
+    sub rsp, 0x20
+    mov rbx, rcx
+    mov rsi, rdx
+    mov edi, r8d
+    call @GetInventory
+    mov rcx, rax
+    mov edx, edi
+    add edx, 0x49F
+    call @GetItemData
+    test rax, rax
+    je .restore_vanilla
+    movzx ecx, byte ptr [rax + 0x4B]
+    movsxd rax, edi
+    add rax, 0x120
+    shl rax, 4
+    add rax, rbx
+    mov rax, qword ptr [rax + 8]
+    mov r8, @SaveVarVtable
+    mov qword ptr [rsi], r8
+    mov qword ptr [rsi + 8], rax
+    mov byte ptr [rsi + 9], 0
+    mov byte ptr [rsi + 10], 0
+    mov byte ptr [rsi + 11], 0x6E
+    mov dword ptr [rsi + 12], ecx
+    mov rax, rsi
+    add rsp, 0x20
+    pop rdi
+    pop rsi
+    pop rbx
+    ret
+.restore_vanilla:
+    mov rcx, rbx
+    mov rdx, rsi
+    mov r8d, edi
+    add rsp, 0x20
+    pop rdi
+    pop rsi
+    pop rbx
+.vanilla:
+    emit_stolen
+    jmp resume
+}
+
+[Codecave]
+name = "FieldRings_NoConsumeCharge"
+target = va(0x1407FEAE6)
+expected = "FF CA 41 0F 48 C7"
+stolen = 6
+asm = {
+    mov rcx, @ModLiveFlags
+    cmp byte ptr [rcx], 1
+    je .skip
+    emit_stolen
+.skip:
+    jmp resume
+}
+
+; ============================================================================
+; 10. ALWAYS 99 CP & ALWAYS ACTIVE PASSIVE SKILLS
+; ============================================================================
+
+[Codecave]
+name = "Always99CP"
+target = va(0x14075F1C0)
+expected = "48 89 5C 24 08"
+stolen = 5
+asm = {
+    mov rax, @ModLiveFlags
+    cmp byte ptr [rax + 0x03], 1
+    jne .vanilla
+    mov eax, 99
+    ret
+.vanilla:
+    emit_stolen
+    jmp resume
+}
+
+[Codecave]
+name = "Passives_BattleAlwaysActiveIfLearned"
+if = $AlwaysActivePassives == 1
+target = va(0x14053AA35)
+expected = "33 C0 48 8B 5C 24 30"
+stolen = 7
+asm = {
+    // ebx = skillId, rsi = battleChr
+    cmp ebx, 0x259
+    jb .not_active
+    cmp ebx, 0x268
+    ja .not_active
+    mov eax, dword ptr [rsi + 0x7A8]
+    cmp eax, 1
+    jl .not_active
+    cmp eax, 9
+    jg .not_active
+    lea rcx, [rsi + 0x7A8]
+    mov edx, ebx
+    call @GetCharSkillLevel
+    cmp ax, 0
+    jle .not_active
+    mov rax, @BattleMgrPtr
+    mov rcx, qword ptr [rax]
+    test rcx, rcx
+    je .ret_active
+    call @IsBattleTutorialMode
+    test al, al
+    je .ret_active
+    cmp ebx, 0x3E9
+    jne .not_active
+.ret_active:
+    jmp @BattlePassiveResumeCont
+.not_active:
+    xor eax, eax
+    mov rbx, qword ptr [rsp + 0x30]
+    jmp resume
+}
+
+[Patch]
+name = "Passives_BattleCrit1"
+if = $AlwaysActivePassives == 1
+target = va(0x14053D2E7)
+expected = "66 44 39 28 74 0F"
+offset = 4
+u8 = 0xEB
+
+[Patch]
+name = "Passives_BattleCrit2"
+if = $AlwaysActivePassives == 1
+target = va(0x14053D325)
+expected = "66 44 39 28 74 11"
+offset = 4
+u8 = 0xEB
+
+[Patch]
+name = "Passives_Stat259"
+if = $AlwaysActivePassives == 1
+target = va(0x14075E8F0)
+expected = "66 39 31 74 0F"
+offset = 3
+u8 = 0xEB
+
+[Patch]
+name = "Passives_Stat25B_MaxHP"
+if = $AlwaysActivePassives == 1
+target = va(0x14075F3B7)
+expected = "66 39 2A 74 0F"
+offset = 3
+u8 = 0xEB
+
+[Patch]
+name = "Passives_Stat25A"
+if = $AlwaysActivePassives == 1
+target = va(0x14075F440)
+expected = "66 39 32 74 0F"
+offset = 3
+u8 = 0xEB
+
+[Patch]
+name = "Passives_Stat25F"
+if = $AlwaysActivePassives == 1
+target = va(0x14075F4E8)
+expected = "66 39 2A 74 0F"
+offset = 3
+u8 = 0xEB
+
+[Patch]
+name = "Passives_Stat25C_MaxMP"
+if = $AlwaysActivePassives == 1
+target = va(0x14075F577)
+expected = "66 39 2A 74 0F"
+offset = 3
+u8 = 0xEB
+
+[Patch]
+name = "Passives_UpdateStats_25B"
+if = $AlwaysActivePassives == 1
+target = va(0x140760381)
+expected = "66 44 39 20 74 0F"
+offset = 4
+u8 = 0xEB
+
+[Patch]
+name = "Passives_UpdateStats_25C"
+if = $AlwaysActivePassives == 1
+target = va(0x140760420)
+expected = "66 44 39 36 74 0F"
+offset = 4
+u8 = 0xEB
+
+; ============================================================================
+; 11. RAISE STAT CAPS (HP 9,999,999 / MP 999,999 / MENU 32,767 / BATTLE 99,999)
+; ============================================================================
+
+[Patch]
+name = "StatCaps_MaxHpGetter"
+if = $RaiseStatCaps == 1
+target = va(0x14075F407)
+expected = "FF C9 83 F9 08 77 0A B8 9F 86 01 00 3B D8 0F 4F"
+offset = 8
+u32 = 9999999
+
+[Patch]
+name = "StatCaps_HpMpPassiveUpdate"
+if = $RaiseStatCaps == 1
+target = va(0x1407603C3)
+expected = "8B 03 41 BC 9F 86 01 00 FF C8 83 F8 08 77 07"
+offset = 4
+u32 = 9999999
+
+[Patch]
+name = "StatCaps_MaxHpSetter"
+if = $RaiseStatCaps == 1
+target = va(0x1407606F8)
+expected = "FF C8 83 F8 08 77 10 B8 9F 86 01 00 3B D0 0F 4F D0"
+offset = 8
+u32 = 9999999
+
+[Patch]
+name = "StatCaps_BattleMaxHp"
+if = $RaiseStatCaps == 1
+target = va(0x140760BEA)
+expected = "66 0F 6E 01 41 B9 9F 86 01 00 83 C0 64"
+offset = 6
+u32 = 9999999
+
+[Patch]
+name = "StatCaps_CanUseHpSeed"
+if = $RaiseStatCaps == 1
+target = va(0x140768DCD)
+expected = "41 81 7E 14 9F 86 01 00 0F 85 28 F9 FF FF"
+offset = 4
+u32 = 9999999
+
+[Patch]
+name = "StatCaps_MaxMpGetter"
+if = $RaiseStatCaps == 1
+target = va(0x14075F5C7)
+expected = "FF C9 83 F9 08 77 0A B8 9F 86 01 00 3B D8 0F 4F D8"
+offset = 8
+u32 = 999999
+
+[Patch]
+name = "StatCaps_MaxMpSetter"
+if = $RaiseStatCaps == 1
+target = va(0x140760768)
+expected = "FF C8 83 F8 08 77 10 B8 9F 86 01 00 3B D0 0F 4F D0"
+offset = 8
+u32 = 999999
+
+[Patch]
+name = "StatCaps_BattleMaxMp"
+if = $RaiseStatCaps == 1
+target = va(0x140760D01)
+expected = "44 03 CA BA 9F 86 01 00 45 03 48 14 83 F8"
+offset = 4
+u32 = 999999
+
+[Patch]
+name = "StatCaps_CanUseMpSeed"
+if = $RaiseStatCaps == 1
+target = va(0x140768DF2)
+expected = "41 81 7E 18 9F 86 01 00 0F 85 03 F9 FF FF"
+offset = 4
+u32 = 999999
+
+[Patch]
+name = "StatCaps_MenuClamp1"
+if = $RaiseStatCaps == 1
+target = va(0x14075F337)
+expected = "66 85 C0 79 03 33 C0 C3 B9 0F 27 00 00 66 3B C1"
+offset = 9
+u32 = 32767
+
+[Patch]
+name = "StatCaps_MenuClamp2"
+if = $RaiseStatCaps == 1
+target = va(0x14075F482)
+expected = "48 8B 74 24 30 B8 0F 27 00 00 66 3B D8 7F 03"
+offset = 6
+u32 = 32767
+
+[Patch]
+name = "StatCaps_MenuAddClamp1"
+if = $RaiseStatCaps == 1
+target = va(0x14075D68C)
+expected = "66 01 91 F2 03 00 00 B8 0F 27 00 00 66 39 81 F2 03 00 00"
+offset = 8
+u32 = 32767
+
+[Patch]
+name = "StatCaps_MenuAddClamp2"
+if = $RaiseStatCaps == 1
+target = va(0x14075D6AF)
+expected = "66 01 91 F4 03 00 00 B8 0F 27 00 00 66 39 81 F4 03 00 00"
+offset = 8
+u32 = 32767
+
+[Patch]
+name = "StatCaps_MenuCalc1"
+if = $RaiseStatCaps == 1
+target = va(0x14075D9F4)
+expected = "45 33 C9 83 C1 64 41 B8 0F 27 00 00 0F AF 4B 3C"
+offset = 8
+u32 = 32767
+
+[Patch]
+name = "StatCaps_MenuCalc2"
+if = $RaiseStatCaps == 1
+target = va(0x14075DB15)
+expected = "89 55 17 44 8B E2 41 B8 0F 27 00 00 48 85 FF"
+offset = 8
+u32 = 32767
+
+[Patch]
+name = "StatCaps_MenuCalc3"
+if = $RaiseStatCaps == 1
+target = va(0x14075DD02)
+expected = "83 C1 32 F7 E9 B9 0F 27 00 00 C1 FA 05"
+offset = 6
+u32 = 32767
+
+[Patch]
+name = "StatCaps_MenuCalc4"
+if = $RaiseStatCaps == 1
+target = va(0x14075DD58)
+expected = "79 04 33 C0 EB 0D B9 0F 27 00 00 66 3B C1"
+offset = 7
+u32 = 32767
+
+[Patch]
+name = "StatCaps_MenuCalc5"
+if = $RaiseStatCaps == 1
+target = va(0x14075E8C8)
+expected = "4C 8B C1 BD 0F 27 00 00 66 85 DB 79 04"
+offset = 4
+u32 = 32767
+
+[Patch]
+name = "StatCaps_MenuCalc6"
+if = $RaiseStatCaps == 1
+target = va(0x14075EDF4)
+expected = "48 8B 5C 24 30 48 8B 74 24 38 B8 0F 27 00 00"
+offset = 11
+u32 = 32767
+
+[Patch]
+name = "StatCaps_MenuCalc7"
+if = $RaiseStatCaps == 1
+target = va(0x14075FE2D)
+expected = "66 89 7B 2E BF 0F 27 00 00 89 53 14 44 89 43 18"
+offset = 5
+u32 = 32767
+
+[Patch]
+name = "StatCaps_CampSeedUi1"
+if = $RaiseStatCaps == 1
+target = va(0x1406B99EC)
+expected = "B9 0F 27 00 00 3B C1 7E 0E 8B C1"
+offset = 1
+u32 = 32767
+
+[Patch]
+name = "StatCaps_CampSeedUi2"
+if = $RaiseStatCaps == 1
+target = va(0x1406B99F9)
+expected = "B9 0F 27 00 00 3B C1 0F 4F C1"
+offset = 1
+u32 = 32767
+
+[Patch]
+name = "StatCaps_CanUseAtkSeed"
+if = $RaiseStatCaps == 1
+target = va(0x140768785)
+expected = "B8 0F 27 00 00 66 41 39 46 24 0F 85"
+offset = 1
+u32 = 32767
+
+[Patch]
+name = "StatCaps_CanUseIntSeed"
+if = $RaiseStatCaps == 1
+target = va(0x1407687AC)
+expected = "B8 0F 27 00 00 66 41 39 46 26 0F 85"
+offset = 1
+u32 = 32767
+
+[Patch]
+name = "StatCaps_CanUseHitSeed"
+if = $RaiseStatCaps == 1
+target = va(0x1407687D3)
+expected = "B8 0F 27 00 00 66 41 39 46 2A 0F 85"
+offset = 1
+u32 = 32767
+
+[Patch]
+name = "StatCaps_CanUseDefSeed"
+if = $RaiseStatCaps == 1
+target = va(0x140768B96)
+expected = "B8 0F 27 00 00 66 41 39 46 28 0F 85"
+offset = 1
+u32 = 32767
+
+[Patch]
+name = "StatCaps_CanUseGrdSeed"
+if = $RaiseStatCaps == 1
+target = va(0x140768DA6)
+expected = "B8 0F 27 00 00 66 41 39 46 2C 0F 85"
+offset = 1
+u32 = 32767
+
+[Patch]
+name = "StatCaps_BattleStatCap"
+if = $RaiseStatCaps == 1
+target = va(0x140760CA6)
+expected = "C3 BA 0F 27 00 00 8B C1 3B CA 0F 4F C2 41 89 40 54"
+offset = 2
+u32 = 99999
+
+[Codecave]
+name = "StatCaps_PassiveClamp"
+if = $RaiseStatCaps == 1
+target = va(0x14075F474)
+expected = "E8 17 49 01 00 66 03 58 4E"
+stolen = 9
+asm = {
+    call @GetPassiveItemDef
+    movsx eax, word ptr [rax + 0x4E]
+    movsx ebx, bx
+    add ebx, eax
+    test ebx, ebx
+    jns .non_neg
+    xor ebx, ebx
+.non_neg:
+    cmp ebx, 0x7FFF
+    jle .done
+    mov ebx, 0x7FFF
+.done:
+    jmp resume
+}
+
+[Codecave]
+name = "StatCaps_AtkBoostClamp"
+if = $RaiseStatCaps == 1
+target = va(0x14075E927)
+expected = "E8 64 54 01 00 66 03 58 4E"
+stolen = 9
+asm = {
+    call @GetPassiveItemDef
+    movsx eax, word ptr [rax + 0x4E]
+    movsx ebx, bx
+    add ebx, eax
+    test ebx, ebx
+    jns .non_neg
+    xor ebx, ebx
+.non_neg:
+    cmp ebx, 0x7FFF
+    jle .done
+    mov ebx, 0x7FFF
+.done:
+    jmp resume
+}
+
+[Codecave]
+name = "StatCaps_WritebackClamp"
+if = $RaiseStatCaps == 1
+target = va(0x1407600F9)
+expected = "8B 44 24 20 41 8B FF 89 83 CC 03 00 00"
+stolen = 13
+asm = {
+    // Clamp computed int32 stats at [rsp+0x40], [rsp+0x50], [rbp-0x7D], [rbp-0x71], [rbp-0x65] to [0, 32767]
+    mov eax, dword ptr [rsp + 0x40]
+    test eax, eax
+    jns .c1
+    xor eax, eax
+.c1:
+    cmp eax, 0x7FFF
+    jle .s1
+    mov eax, 0x7FFF
+.s1:
+    mov dword ptr [rsp + 0x40], eax
+
+    mov eax, dword ptr [rsp + 0x50]
+    test eax, eax
+    jns .c2
+    xor eax, eax
+.c2:
+    cmp eax, 0x7FFF
+    jle .s2
+    mov eax, 0x7FFF
+.s2:
+    mov dword ptr [rsp + 0x50], eax
+
+    mov eax, dword ptr [rbp - 0x7D]
+    test eax, eax
+    jns .c3
+    xor eax, eax
+.c3:
+    cmp eax, 0x7FFF
+    jle .s3
+    mov eax, 0x7FFF
+.s3:
+    mov dword ptr [rbp - 0x7D], eax
+
+    mov eax, dword ptr [rbp - 0x71]
+    test eax, eax
+    jns .c4
+    xor eax, eax
+.c4:
+    cmp eax, 0x7FFF
+    jle .s4
+    mov eax, 0x7FFF
+.s4:
+    mov dword ptr [rbp - 0x71], eax
+
+    mov eax, dword ptr [rbp - 0x65]
+    test eax, eax
+    jns .c5
+    xor eax, eax
+.c5:
+    cmp eax, 0x7FFF
+    jle .s5
+    mov eax, 0x7FFF
+.s5:
+    mov dword ptr [rbp - 0x65], eax
+
+    emit_stolen
+    jmp resume
+}
+
+; ============================================================================
+; 12. SEED EFFECT MULTIPLIER, STAT CLAMP & KEEP SEED ITEMS
+; ============================================================================
+
+[Hook]
+name = "SeedAdd_ATK_4"
+target = va(0x14076B531)
+expected = "66 41 83 46 24 04 E9 F1 03 00 00"
+on_enter = {
+    if ($RaiseStatCaps == 1 || $SeedEffectMultiplier > 1) {
+        cap = select($RaiseStatCaps == 1, 32767, 9999)
+        m = clamp(int($SeedEffectMultiplier), 1, 5000)
+        v = clamp(i16[r14 + 0x24] + 4 * m, 0, cap)
+        u16[r14 + 0x24] = v & 0xFFFF
+        jump(@SeedAddResume)
+    }
+}
+
+[Hook]
+name = "SeedAdd_ATK_10"
+target = va(0x14076B545)
+expected = "66 41 83 46 24 0A E9 DD 03 00 00"
+on_enter = {
+    if ($RaiseStatCaps == 1 || $SeedEffectMultiplier > 1) {
+        cap = select($RaiseStatCaps == 1, 32767, 9999)
+        m = clamp(int($SeedEffectMultiplier), 1, 5000)
+        v = clamp(i16[r14 + 0x24] + 10 * m, 0, cap)
+        u16[r14 + 0x24] = v & 0xFFFF
+        jump(@SeedAddResume)
+    }
+}
+
+[Hook]
+name = "SeedAdd_INT_4"
+target = va(0x14076B559)
+expected = "66 41 83 46 26 04 E9 C9 03 00 00"
+on_enter = {
+    if ($RaiseStatCaps == 1 || $SeedEffectMultiplier > 1) {
+        cap = select($RaiseStatCaps == 1, 32767, 9999)
+        m = clamp(int($SeedEffectMultiplier), 1, 5000)
+        v = clamp(i16[r14 + 0x26] + 4 * m, 0, cap)
+        u16[r14 + 0x26] = v & 0xFFFF
+        jump(@SeedAddResume)
+    }
+}
+
+[Hook]
+name = "SeedAdd_INT_10"
+target = va(0x14076B56D)
+expected = "66 41 83 46 26 0A E9 B5 03 00 00"
+on_enter = {
+    if ($RaiseStatCaps == 1 || $SeedEffectMultiplier > 1) {
+        cap = select($RaiseStatCaps == 1, 32767, 9999)
+        m = clamp(int($SeedEffectMultiplier), 1, 5000)
+        v = clamp(i16[r14 + 0x26] + 10 * m, 0, cap)
+        u16[r14 + 0x26] = v & 0xFFFF
+        jump(@SeedAddResume)
+    }
+}
+
+[Hook]
+name = "SeedAdd_HIT_4"
+target = va(0x14076B581)
+expected = "66 41 83 46 2A 04 E9 A1 03 00 00"
+on_enter = {
+    if ($RaiseStatCaps == 1 || $SeedEffectMultiplier > 1) {
+        cap = select($RaiseStatCaps == 1, 32767, 9999)
+        m = clamp(int($SeedEffectMultiplier), 1, 5000)
+        v = clamp(i16[r14 + 0x2A] + 4 * m, 0, cap)
+        u16[r14 + 0x2A] = v & 0xFFFF
+        jump(@SeedAddResume)
+    }
+}
+
+[Hook]
+name = "SeedAdd_HIT_10"
+target = va(0x14076B595)
+expected = "66 41 83 46 2A 0A E9 8D 03 00 00"
+on_enter = {
+    if ($RaiseStatCaps == 1 || $SeedEffectMultiplier > 1) {
+        cap = select($RaiseStatCaps == 1, 32767, 9999)
+        m = clamp(int($SeedEffectMultiplier), 1, 5000)
+        v = clamp(i16[r14 + 0x2A] + 10 * m, 0, cap)
+        u16[r14 + 0x2A] = v & 0xFFFF
+        jump(@SeedAddResume)
+    }
+}
+
+[Hook]
+name = "SeedAdd_DEF_4"
+target = va(0x14076B73B)
+expected = "66 41 83 46 28 04 E9 E7 01 00 00"
+on_enter = {
+    if ($RaiseStatCaps == 1 || $SeedEffectMultiplier > 1) {
+        cap = select($RaiseStatCaps == 1, 32767, 9999)
+        m = clamp(int($SeedEffectMultiplier), 1, 5000)
+        v = clamp(i16[r14 + 0x28] + 4 * m, 0, cap)
+        u16[r14 + 0x28] = v & 0xFFFF
+        jump(@SeedAddResume)
+    }
+}
+
+[Hook]
+name = "SeedAdd_DEF_10"
+target = va(0x14076C02C)
+expected = "66 41 83 46 28 0A E9 F6 F8 FF FF"
+on_enter = {
+    if ($RaiseStatCaps == 1 || $SeedEffectMultiplier > 1) {
+        cap = select($RaiseStatCaps == 1, 32767, 9999)
+        m = clamp(int($SeedEffectMultiplier), 1, 5000)
+        v = clamp(i16[r14 + 0x28] + 10 * m, 0, cap)
+        u16[r14 + 0x28] = v & 0xFFFF
+        jump(@SeedAddResume)
+    }
+}
+
+[Hook]
+name = "SeedAdd_GRD_4"
+target = va(0x14076C040)
+expected = "66 41 83 46 2C 04 E9 E2 F8 FF FF"
+on_enter = {
+    if ($RaiseStatCaps == 1 || $SeedEffectMultiplier > 1) {
+        cap = select($RaiseStatCaps == 1, 32767, 9999)
+        m = clamp(int($SeedEffectMultiplier), 1, 5000)
+        v = clamp(i16[r14 + 0x2C] + 4 * m, 0, cap)
+        u16[r14 + 0x2C] = v & 0xFFFF
+        jump(@SeedAddResume)
+    }
+}
+
+[Hook]
+name = "SeedAdd_GRD_10"
+target = va(0x14076C054)
+expected = "66 41 83 46 2C 0A E9 CE F8 FF FF"
+on_enter = {
+    if ($RaiseStatCaps == 1 || $SeedEffectMultiplier > 1) {
+        cap = select($RaiseStatCaps == 1, 32767, 9999)
+        m = clamp(int($SeedEffectMultiplier), 1, 5000)
+        v = clamp(i16[r14 + 0x2C] + 10 * m, 0, cap)
+        u16[r14 + 0x2C] = v & 0xFFFF
+        jump(@SeedAddResume)
+    }
+}
+
+[Hook]
+name = "SeedAdd_HP_50"
+target = va(0x14076C068)
+expected = "41 83 46 14 32 E9 BB F8 FF FF"
+on_enter = {
+    if ($RaiseStatCaps == 1 || $SeedEffectMultiplier > 1) {
+        cap = select($RaiseStatCaps == 1, 9999999, 99999)
+        m = clamp(int($SeedEffectMultiplier), 1, 5000)
+        u32[r14 + 0x14] = clamp(i32[r14 + 0x14] + 50 * m, 0, cap)
+        jump(@SeedAddResume)
+    }
+}
+
+[Hook]
+name = "SeedAdd_HP_200"
+target = va(0x14076C07B)
+expected = "41 81 46 14 C8 00 00 00 E9 A5 F8 FF FF"
+on_enter = {
+    if ($RaiseStatCaps == 1 || $SeedEffectMultiplier > 1) {
+        cap = select($RaiseStatCaps == 1, 9999999, 99999)
+        m = clamp(int($SeedEffectMultiplier), 1, 5000)
+        u32[r14 + 0x14] = clamp(i32[r14 + 0x14] + 200 * m, 0, cap)
+        jump(@SeedAddResume)
+    }
+}
+
+[Hook]
+name = "SeedAdd_MP_30"
+target = va(0x14076C091)
+expected = "41 83 46 18 1E E9 92 F8 FF FF"
+on_enter = {
+    if ($RaiseStatCaps == 1 || $SeedEffectMultiplier > 1) {
+        cap = select($RaiseStatCaps == 1, 999999, 99999)
+        m = clamp(int($SeedEffectMultiplier), 1, 5000)
+        u32[r14 + 0x18] = clamp(i32[r14 + 0x18] + 30 * m, 0, cap)
+        jump(@SeedAddResume)
+    }
+}
+
+[Hook]
+name = "SeedAdd_MP_100"
+target = va(0x14076C0D2)
+expected = "41 83 46 18 64 E9 51 F8 FF FF"
+on_enter = {
+    if ($RaiseStatCaps == 1 || $SeedEffectMultiplier > 1) {
+        cap = select($RaiseStatCaps == 1, 999999, 99999)
+        m = clamp(int($SeedEffectMultiplier), 1, 5000)
+        u32[r14 + 0x18] = clamp(i32[r14 + 0x18] + 100 * m, 0, cap)
+        jump(@SeedAddResume)
+    }
+}
+
+[Hook]
+name = "KeepSeedItems_MenuUse"
+target = va(0x14076BA24)
+call_site = true
+expected = "E8 67 DF FF FF"
+on_enter = {
+    if ($KeepSeedItems == 1) {
+        inv = arg1
+        slotIdx = arg2 & 0xFFFF
+        if (inv != 0 && slotIdx != 0 && ((slotIdx - 1) & 0xFFFF) <= 0x4E20) {
+            slotPtr = inv + ((slotIdx - 1) & 0xFFFF) * 4
+            itemData = call(@GetItemDataFromSlot, slotPtr)
+            if (itemData != 0) {
+                itype = u8[itemData + 8]
+                cat = select(itype == 3, 0, select(itype == 4, 1, select(itype == 5 || itype == 6, 2, 3)))
+                isSeed = 0
+                fi = 0
+                while (fi < 4 && isSeed == 0) {
+                    fid = call(@GetSlotFactorId, slotPtr, fi) & 0xFFFF
+                    if (fid != 0) {
+                        fe = call(@GetFactorEntry, 0, fid)
+                        if (fe != 0) {
+                            eff = u16[fe + (1 + cat) * 2]
+                            if (eff == 0x0129 || eff == 0x012A || eff == 0x0148 || eff == 0x0149 || eff == 0x015B || eff == 0x015C || eff == 0x016F || eff == 0x0170 || eff == 0x01A9 || eff == 0x01AA || eff == 0x01EA || eff == 0x01EB || eff == 0x01EC || eff == 0x01ED) {
+                                isSeed = 1
+                            }
+                        }
+                    }
+                    fi = fi + 1
+                }
+                if (isSeed == 1) {
+                    return_val(1)
+                }
+            }
+        }
+    }
+}
+
+[Hook]
+name = "KeepSeedItems_BattleUse"
+target = va(0x14055D3B0)
+call_site = true
+expected = "E8 DB C5 20 00"
+on_enter = {
+    if ($KeepSeedItems == 1) {
+        inv = arg1
+        slotIdx = arg2 & 0xFFFF
+        if (inv != 0 && slotIdx != 0 && ((slotIdx - 1) & 0xFFFF) <= 0x4E20) {
+            slotPtr = inv + ((slotIdx - 1) & 0xFFFF) * 4
+            itemData = call(@GetItemDataFromSlot, slotPtr)
+            if (itemData != 0) {
+                itype = u8[itemData + 8]
+                cat = select(itype == 3, 0, select(itype == 4, 1, select(itype == 5 || itype == 6, 2, 3)))
+                isSeed = 0
+                fi = 0
+                while (fi < 4 && isSeed == 0) {
+                    fid = call(@GetSlotFactorId, slotPtr, fi) & 0xFFFF
+                    if (fid != 0) {
+                        fe = call(@GetFactorEntry, 0, fid)
+                        if (fe != 0) {
+                            eff = u16[fe + (1 + cat) * 2]
+                            if (eff == 0x0129 || eff == 0x012A || eff == 0x0148 || eff == 0x0149 || eff == 0x015B || eff == 0x015C || eff == 0x016F || eff == 0x0170 || eff == 0x01A9 || eff == 0x01AA || eff == 0x01EA || eff == 0x01EB || eff == 0x01EC || eff == 0x01ED) {
+                                isSeed = 1
+                            }
+                        }
+                    }
+                    fi = fi + 1
+                }
+                if (isSeed == 1) {
+                    return_val(1)
+                }
+            }
+        }
+    }
+}
+
+; ============================================================================
+; 13. RAISE BATTLE DAMAGE CAP (99,999 -> 9,999,999)
+; ============================================================================
+
+[Patch]
+name = "DmgCap_KillCheck"
+if = $RaiseDamageCap == 1
+target = va(0x140540407)
+expected = "4C 89 7C 24 68 41 BF 9F 86 01 00 48 8B CF 41 3B"
+offset = 7
+u32 = 9999999
+
+[Patch]
+name = "DmgCap_Calc1"
+if = $RaiseDamageCap == 1
+target = va(0x140546504)
+expected = "85 ED 7E 45 B8 9F 86 01 00 C7 44 24 30 00 00 00"
+offset = 5
+u32 = 9999999
+
+[Patch]
+name = "DmgCap_Calc2"
+if = $RaiseDamageCap == 1
+target = va(0x140547453)
+expected = "85 C0 7E 3E B9 9F 86 01 00 44 89 64 24 30 41 B1"
+offset = 5
+u32 = 9999999
+
+[Patch]
+name = "DmgCap_HitApply"
+if = $RaiseDamageCap == 1
+target = va(0x14054B32A)
+expected = "E8 91 30 FF FF BF 9F 86 01 00 84 C0 0F 84"
+offset = 6
+u32 = 9999999
+
+[Patch]
+name = "DmgCap_Pos1a"
+if = $RaiseDamageCap == 1
+target = va(0x14054B579)
+expected = "45 84 C9 74 19 81 FA 9F 86 01 00 7E 07 BE 9F 86 01"
+offset = 7
+u32 = 9999999
+
+[Patch]
+name = "DmgCap_Pos1b"
+if = $RaiseDamageCap == 1
+target = va(0x14054B584)
+expected = "7E 07 BE 9F 86 01 00 EB 0A B8 61 79 FE FF 3B"
+offset = 3
+u32 = 9999999
+
+[Patch]
+name = "DmgCap_Neg1"
+if = $RaiseDamageCap == 1
+target = va(0x14054B58B)
+expected = "EB 0A B8 61 79 FE FF 3B D0 0F 4C F0 48"
+offset = 3
+u32 = 0xFF676981
+
+[Patch]
+name = "DmgCap_Pos2a"
+if = $RaiseDamageCap == 1
+target = va(0x14054B909)
+expected = "45 84 C9 74 19 81 FA 9F 86 01 00 7E 07 BB 9F 86 01"
+offset = 7
+u32 = 9999999
+
+[Patch]
+name = "DmgCap_Pos2b"
+if = $RaiseDamageCap == 1
+target = va(0x14054B914)
+expected = "7E 07 BB 9F 86 01 00 EB 0A B8 61 79 FE FF 3B"
+offset = 3
+u32 = 9999999
+
+[Patch]
+name = "DmgCap_Neg2"
+if = $RaiseDamageCap == 1
+target = va(0x14054B91B)
+expected = "EB 0A B8 61 79 FE FF 3B D0 0F 4C D8 80"
+offset = 3
+u32 = 0xFF676981
+
+[Patch]
+name = "DmgCap_MaxDamageRecord"
+if = $RaiseDamageCap == 1
+target = va(0x14059F285)
+expected = "BD 9F 86 01 00 39 6E 10 49 8B 0E 0F 4C 6E 10"
+offset = 1
+u32 = 9999999
+
+[Patch]
+name = "DmgCap_AbsNegClamp"
+if = $RaiseDamageCap == 1
+target = va(0x14060D54A)
+expected = "B8 61 79 FE FF 3B D8 0F 4C D8 F7 DB EB"
+offset = 1
+u32 = 0xFF676981
+
+; ============================================================================
+; 14. WANDERING DUNGEON ASSASSINS ONLY
+; ============================================================================
+
+[Hook]
+name = "WanderingDungeon_AssassinsOnly"
+target = va(0x1407F5573)
+expected = "B9 03 00 00 00 E8 D3 21 8C FF"
+on_enter = {
+    if ($WanderingDungeonAssassinsOnly == 1) {
+        eax = 1
+        jump(@WDAssassinsDone)
+    }
+}
+
+; ============================================================================
+; 15. FIELD MOVEMENT SPEED
+; ============================================================================
+
+[Codecave]
+name = "Field_MoveSpeed"
+target = va(0x1407DA921)
+expected = "E8 4A 37 05 00"
+stolen = 5
+asm = {
+    mov rax, @ModLiveFlags
+    cmp dword ptr [rax + 0x10], 100
+    jle .fast_call
+    test rdx, rdx
+    je .fast_call
+    test r8, r8
+    je .fast_call
+    mov r9d, dword ptr [rdx]
+    or r9d, dword ptr [rdx + 4]
+    or r9d, dword ptr [rdx + 8]
+    and r9d, 0x7FFFFFFF
+    je .fast_call
+    push rbx
+    sub rsp, 0x28
+    mov rbx, r8
+    call @CalcFieldMoveVec
+    mov rcx, @ModLiveFlags
+    movss xmm0, dword ptr [rcx + 0x14]
+    movss xmm1, dword ptr [rbx]
+    mulss xmm1, xmm0
+    movss dword ptr [rbx], xmm1
+    movss xmm1, dword ptr [rbx + 4]
+    mulss xmm1, xmm0
+    movss dword ptr [rbx + 4], xmm1
+    movss xmm1, dword ptr [rbx + 8]
+    mulss xmm1, xmm0
+    movss dword ptr [rbx + 8], xmm1
+    add rsp, 0x28
+    pop rbx
+    jmp resume
+.fast_call:
+    call @CalcFieldMoveVec
+    jmp resume
+}
+
+; ============================================================================
+; 16. BORDERLESS WINDOWED MODE & LIVE DISPLAY RESOLUTION
+; ============================================================================
+
+[Hook]
+name = "Resolution_ApplySysData_Override"
+target = va(0x140002E70)
+call_site = true
+expected = "E8 3B 5B 75 00"
+on_enter = {
+    gameRes = clamp(int($GameResolution), 0, 8)
+    if (gameRes >= 1) {
+        sysData = ptr[@SceSysDataPtr]
+        if (sysData != 0 && is_readable(sysData + 0x451, 1)) {
+            resIdx = (gameRes - 1) & 7
+            u8[sysData + 0x451] = (u8[sysData + 0x451] & 0x0F) | (resIdx << 4)
+        }
+    }
+}
+
+[Hook]
+name = "Window_ApplyStyle_Init_Borderless"
+target = va(0x140008C97)
+call_site = true
+expected = "E8 E4 03 00 00"
+on_enter = {
+    if ($BorderlessWindow == 1 && arg1 != 0) {
+        winMgr = arg1
+        centerOnMon = arg2 & 0xFF
+        cfgW = int($BorderlessWidth)
+        cfgH = int($BorderlessHeight)
+        usePos = $BorderlessUseCustomPos
+        posX = int($BorderlessPosX)
+        posY = int($BorderlessPosY)
+        b = buf(30, 512)
+        fnApply = @ApplyWindowStyleAndPos
+        fnIsWin = @IsWindow
+        fnIsIconic = @IsIconic
+        fnMonFromWin = @MonitorFromWindow
+        fnGetMonInfo = @GetMonitorInfoW
+        fnGetSysMet = @GetSystemMetrics
+        fnGetWL = @GetWindowLongA
+        fnSetWL = @SetWindowLongA
+        fnSetWP = @SetWindowPos
+        fnUpdVP = @UpdateViewportRect
+        res = call(fnApply, winMgr, centerOnMon)
+        if ((res & 0xFF) != 0) {
+            hwnd = ptr[winMgr + 0x28]
+            dispMode = i32[winMgr + 0x281278]
+            if (hwnd != 0 && (dispMode == 0 || dispMode == 1) && call(fnIsWin, hwnd) != 0 && call(fnIsIconic, hwnd) == 0) {
+                mon = call(fnMonFromWin, hwnd, 1)
+                u32[b + 0] = 40
+                if (call(fnGetMonInfo, mon, b) != 0) {
+                    monX = i32[b + 4]
+                    monY = i32[b + 8]
+                    monW = i32[b + 12] - monX
+                    monH = i32[b + 16] - monY
+                } else {
+                    monX = 0
+                    monY = 0
+                    monW = call(fnGetSysMet, 0)
+                    monH = call(fnGetSysMet, 1)
+                }
+                targetW = select(cfgW > 0, max(320, cfgW), monW)
+                targetH = select(cfgH > 0, max(240, cfgH), monH)
+                targetX = select(usePos == 1, posX, monX + int((monW - targetW) / 2))
+                targetY = select(usePos == 1, posY, monY + int((monH - targetH) / 2))
+
+                curStyle = call(fnGetWL, hwnd, -16) & 0xFFFFFFFF
+                curEx = call(fnGetWL, hwnd, -20) & 0xFFFFFFFF
+                if ((curStyle & 0x80CF0000) != 0x80000000) {
+                    call(fnSetWL, hwnd, -16, 0x80000000 | (curStyle & 0x10000000))
+                }
+                if ((curEx & 0x00020309) != 0 || (curEx & 0x00040000) == 0) {
+                    call(fnSetWL, hwnd, -20, (curEx & 0xFFFDFCF6) | 0x00040000)
+                }
+                call(fnSetWP, hwnd, -2, targetX, targetY, targetW, targetH, 0x30)
+                i32[winMgr + 0x40] = targetW
+                i32[winMgr + 0x44] = targetH
+                call(fnUpdVP, winMgr)
+                u32[b + 100] = 1
+                i32[b + 104] = cfgW
+                i32[b + 108] = cfgH
+                i32[b + 112] = usePos
+                i32[b + 116] = posX
+                i32[b + 120] = posY
+            }
+        }
+        return_val(res)
+    }
+}
+
+[Hook]
+name = "Window_ApplyStyle_Show_Borderless"
+target = va(0x140009759)
+call_site = true
+expected = "E8 22 F9 FF FF"
+on_enter = {
+    if ($BorderlessWindow == 1 && arg1 != 0) {
+        winMgr = arg1
+        centerOnMon = arg2 & 0xFF
+        cfgW = int($BorderlessWidth)
+        cfgH = int($BorderlessHeight)
+        usePos = $BorderlessUseCustomPos
+        posX = int($BorderlessPosX)
+        posY = int($BorderlessPosY)
+        b = buf(30, 512)
+        fnApply = @ApplyWindowStyleAndPos
+        fnIsWin = @IsWindow
+        fnIsIconic = @IsIconic
+        fnMonFromWin = @MonitorFromWindow
+        fnGetMonInfo = @GetMonitorInfoW
+        fnGetSysMet = @GetSystemMetrics
+        fnGetWL = @GetWindowLongA
+        fnSetWL = @SetWindowLongA
+        fnSetWP = @SetWindowPos
+        fnUpdVP = @UpdateViewportRect
+        res = call(fnApply, winMgr, centerOnMon)
+        if ((res & 0xFF) != 0) {
+            hwnd = ptr[winMgr + 0x28]
+            dispMode = i32[winMgr + 0x281278]
+            if (hwnd != 0 && (dispMode == 0 || dispMode == 1) && call(fnIsWin, hwnd) != 0 && call(fnIsIconic, hwnd) == 0) {
+                mon = call(fnMonFromWin, hwnd, 1)
+                u32[b + 0] = 40
+                if (call(fnGetMonInfo, mon, b) != 0) {
+                    monX = i32[b + 4]
+                    monY = i32[b + 8]
+                    monW = i32[b + 12] - monX
+                    monH = i32[b + 16] - monY
+                } else {
+                    monX = 0
+                    monY = 0
+                    monW = call(fnGetSysMet, 0)
+                    monH = call(fnGetSysMet, 1)
+                }
+                targetW = select(cfgW > 0, max(320, cfgW), monW)
+                targetH = select(cfgH > 0, max(240, cfgH), monH)
+                targetX = select(usePos == 1, posX, monX + int((monW - targetW) / 2))
+                targetY = select(usePos == 1, posY, monY + int((monH - targetH) / 2))
+
+                curStyle = call(fnGetWL, hwnd, -16) & 0xFFFFFFFF
+                curEx = call(fnGetWL, hwnd, -20) & 0xFFFFFFFF
+                if ((curStyle & 0x80CF0000) != 0x80000000) {
+                    call(fnSetWL, hwnd, -16, 0x80000000 | (curStyle & 0x10000000))
+                }
+                if ((curEx & 0x00020309) != 0 || (curEx & 0x00040000) == 0) {
+                    call(fnSetWL, hwnd, -20, (curEx & 0xFFFDFCF6) | 0x00040000)
+                }
+                call(fnSetWP, hwnd, -2, targetX, targetY, targetW, targetH, 0x30)
+                i32[winMgr + 0x40] = targetW
+                i32[winMgr + 0x44] = targetH
+                call(fnUpdVP, winMgr)
+                u32[b + 100] = 1
+                i32[b + 104] = cfgW
+                i32[b + 108] = cfgH
+                i32[b + 112] = usePos
+                i32[b + 116] = posX
+                i32[b + 120] = posY
+            }
+        }
+        return_val(res)
+    }
+}
+
+[Codecave]
+name = "Window_SyncDisplayMode_FastGate"
+target = va(0x14005426B)
+expected = "48 8B CF E8 1D 01 00 00"
+stolen = 8
+asm = {
+    test rdi, rdi
+    je .done
+    mov rax, @ModLiveFlags
+    cmp byte ptr [rax + 0x20], 0
+    jne .slow_sync
+    mov rdx, @WindowMgrPtr
+    mov rdx, qword ptr [rdx]
+    test rdx, rdx
+    je .fast_call
+    mov ecx, dword ptr [rdx + 0x281278]
+    cmp ecx, dword ptr [rdi + 0x270B30]
+    jne .slow_sync
+    cmp ecx, 2
+    jne .fast_call
+    cmp byte ptr [rax + 0x0B], 1
+    je .slow_sync
+.fast_call:
+    mov rcx, rdi
+    call @SyncDisplayMode
+    jmp resume
+.slow_sync:
+    mov rcx, rdi
+    call @SlowDisplaySyncStub
+.done:
+    jmp resume
+}
+
+[Hook]
+name = "Window_SyncDisplayMode_SlowHandler"
+target = @SlowDisplaySyncStub
+expected = "CC CC CC CC CC"
+on_enter = {
+    u8[@ModLiveFlags + 0x20] = 0
+    if (arg1 == 0) {
+        return_val(0)
+    } else {
+        renderer = arg1
+        wantBorderless = $BorderlessWindow
+        gameRes = clamp(int($GameResolution), 0, 8)
+        cfgW = int($BorderlessWidth)
+        cfgH = int($BorderlessHeight)
+        usePos = $BorderlessUseCustomPos
+        posX = int($BorderlessPosX)
+        posY = int($BorderlessPosY)
+        b = buf(30, 512)
+        pWinMgr = @WindowMgrPtr
+        pRenderCfg = @RenderCfgPtr
+        pSysData = @SceSysDataPtr
+        pSozMgr = @SozTaskMgrPtr
+        pResTask = @ResTaskPtr
+        fnTriggerRes = @TriggerResApply
+        fnSync = @SyncDisplayMode
+        fnApply = @ApplyWindowStyleAndPos
+        fnIsWin = @IsWindow
+        fnIsIconic = @IsIconic
+        fnMonFromWin = @MonitorFromWindow
+        fnGetMonInfo = @GetMonitorInfoW
+        fnGetSysMet = @GetSystemMetrics
+        fnGetWL = @GetWindowLongA
+        fnSetWL = @SetWindowLongA
+        fnGetWR = @GetWindowRect
+        fnGetCR = @GetClientRect
+        fnSetWP = @SetWindowPos
+        fnUpdVP = @UpdateViewportRect
+
+        // Live $GameResolution sync
+        prevGameRes = u32[b + 200]
+        if (gameRes == 0) {
+            u32[b + 200] = 0
+        } else {
+            if (gameRes != prevGameRes) {
+                sysData = ptr[pSysData]
+                sozMgr = ptr[pSozMgr]
+                resTask = ptr[pResTask]
+                if (sysData != 0 && sozMgr != 0 && resTask == 0 && is_readable(sysData + 0x451, 1)) {
+                    resIdx = (gameRes - 1) & 7
+                    curByte = u8[sysData + 0x451]
+                    u8[sysData + 0x451] = (curByte & 0x0F) | (resIdx << 4)
+                    call(fnTriggerRes, 2)
+                    u32[b + 200] = gameRes
+                }
+            }
+        }
+
+        // Exit exclusive fullscreen cleanly before SyncDisplayMode when Borderless is enabled
+        winMgrPre = ptr[pWinMgr]
+        if (wantBorderless == 1 && winMgrPre != 0 && i32[winMgrPre + 0x281278] == 2) {
+            i32[winMgrPre + 0x281278] = 0
+        }
+
+        prevMode = i32[renderer + 0x270B30]
+        res = call(fnSync, renderer)
+        curMode = i32[renderer + 0x270B30]
+
+        if (wantBorderless == 1) {
+            if (curMode == 0 || curMode == 1) {
+                winMgr = ptr[pWinMgr]
+                if (winMgr != 0) {
+                    hwnd = ptr[winMgr + 0x28]
+                    dispMode = i32[winMgr + 0x281278]
+                    if (hwnd != 0 && (dispMode == 0 || dispMode == 1) && call(fnIsWin, hwnd) != 0 && call(fnIsIconic, hwnd) == 0) {
+                        appliedOnce = u32[b + 100]
+                        cfgChanged = (appliedOnce == 0) || (i32[b + 104] != cfgW) || (i32[b + 108] != cfgH) || (i32[b + 112] != usePos) || (i32[b + 116] != posX) || (i32[b + 120] != posY)
+                        forcePos = (prevMode != curMode) || cfgChanged
+
+                        mon = call(fnMonFromWin, hwnd, 1)
+                        u32[b + 0] = 40
+                        if (call(fnGetMonInfo, mon, b) != 0) {
+                            monX = i32[b + 4]
+                            monY = i32[b + 8]
+                            monW = i32[b + 12] - monX
+                            monH = i32[b + 16] - monY
+                        } else {
+                            monX = 0
+                            monY = 0
+                            monW = call(fnGetSysMet, 0)
+                            monH = call(fnGetSysMet, 1)
+                        }
+                        targetW = select(cfgW > 0, max(320, cfgW), monW)
+                        targetH = select(cfgH > 0, max(240, cfgH), monH)
+                        targetX = select(usePos == 1, posX, monX + int((monW - targetW) / 2))
+                        targetY = select(usePos == 1, posY, monY + int((monH - targetH) / 2))
+
+                        curStyle = call(fnGetWL, hwnd, -16) & 0xFFFFFFFF
+                        curEx = call(fnGetWL, hwnd, -20) & 0xFFFFFFFF
+                        rcWin = b + 128
+                        rcCli = b + 160
+                        call(fnGetWR, hwnd, rcWin)
+                        call(fnGetCR, hwnd, rcCli)
+                        curW = i32[rcWin + 8] - i32[rcWin + 0]
+                        curH = i32[rcWin + 12] - i32[rcWin + 4]
+                        cliW = i32[rcCli + 8] - i32[rcCli + 0]
+                        cliH = i32[rcCli + 12] - i32[rcCli + 4]
+
+                        styleBad = (curStyle & 0x80CF0000) != 0x80000000
+                        exBad = ((curEx & 0x00020309) != 0) || ((curEx & 0x00040000) == 0)
+                        sizeBad = (curW != targetW) || (curH != targetH) || (cliW != targetW) || (cliH != targetH)
+                        posBad = forcePos && ((i32[rcWin + 0] != targetX) || (i32[rcWin + 4] != targetY))
+
+                        if (styleBad || exBad || sizeBad || posBad) {
+                            if (styleBad) {
+                                call(fnSetWL, hwnd, -16, 0x80000000 | (curStyle & 0x10000000))
+                            }
+                            if (exBad) {
+                                call(fnSetWL, hwnd, -20, (curEx & 0xFFFDFCF6) | 0x00040000)
+                            }
+                            swp = 0x30
+                            if (!forcePos && !posBad) { swp = swp | 2 }
+                            if ((curEx & 8) == 0 && !forcePos) { swp = swp | 4 }
+                            call(fnSetWP, hwnd, -2, targetX, targetY, targetW, targetH, swp)
+                        }
+                        if (i32[winMgr + 0x40] != targetW || i32[winMgr + 0x44] != targetH || styleBad || sizeBad) {
+                            i32[winMgr + 0x40] = targetW
+                            i32[winMgr + 0x44] = targetH
+                            call(fnUpdVP, winMgr)
+                        }
+                        u32[b + 100] = 1
+                        i32[b + 104] = cfgW
+                        i32[b + 108] = cfgH
+                        i32[b + 112] = usePos
+                        i32[b + 116] = posX
+                        i32[b + 120] = posY
+                    }
+                }
+            }
+        } else {
+            if (u32[b + 100] != 0) {
+                u32[b + 100] = 0
+                winMgr = ptr[pWinMgr]
+                if (winMgr != 0) {
+                    hwnd = ptr[winMgr + 0x28]
+                    dispMode = i32[winMgr + 0x281278]
+                    if (hwnd != 0 && dispMode == 0 && call(fnIsWin, hwnd) != 0) {
+                        rCfg = ptr[pRenderCfg]
+                        rw = select(rCfg != 0, u16[rCfg + 0x28], 1920)
+                        rh = select(rCfg != 0, u16[rCfg + 0x2A], 1080)
+                        if (rw < 320) { rw = 1920 }
+                        if (rh < 240) { rh = 1080 }
+                        i32[winMgr + 0x40] = rw
+                        i32[winMgr + 0x44] = rh
+                        call(fnApply, winMgr, 1)
+                        call(fnSetWP, hwnd, -2, 0, 0, 0, 0, 0x77)
+                        call(fnUpdVP, winMgr)
+                    }
+                }
+            }
+        }
+        return_val(res)
+    }
+}
+
+; ============================================================================
+; 17. ATOMIC SAVE & AUTOMATIC ANTIVIRUS / CFA FALLBACK WORKAROUND
+; ============================================================================
+; Shared state buffer buf(20, 4096):
+;   +0x000 (260B) : g_origDocsSaveDir
+;   +0x120 (64B)  : g_steamIdSubdir
+;   +0x200 (260B) : g_activeFallbackDir
+;   +0x320 (4B)   : g_fallbackActive (0/1)
+;   +0x400 (260B) : cand0
+;   +0x520 (260B) : cand1
+;   +0x640 (260B) : cand2
+;   +0x760 (260B) : scratch path 1
+;   +0x880 (260B) : scratch path 2
+;   +0x9A0 (64B)  : WIN32_FILE_ATTRIBUTE_DATA 1
+;   +0x9E0 (64B)  : WIN32_FILE_ATTRIBUTE_DATA 2
+;   +0xA20 (8B)   : ioBytes / qword scratch
+
+[Hook]
+name = "Save_InitPaths_Workaround"
+target = va(0x1407A3660)
+expected = "48 8B 8D 20 02 00 00"
+on_enter = {
+    mode = clamp(int($SaveWorkaroundMode), 0, 3)
+    dbg = $DebugLogging
+    if ((mode > 0 || dbg == 1) && rdi != 0) {
+        self = rdi
+        sysPtr = ptr[self + 0x58]
+        usrPtr = ptr[self + 0x60]
+        sb = buf(20, 4096)
+
+        fnGetModFN = @GetModuleFileNameA
+        fnGetEnv = @GetEnvironmentVariableA
+        fnGetAttr = @GetFileAttributesA
+        fnGetAttrEx = @GetFileAttributesExA
+        fnSetAttr = @SetFileAttributesA
+        fnSHCreateDir = @SHCreateDirectoryExA
+        fnCopy = @CopyFileA
+        fnCreate = @CreateFileA
+        fnWrite = @WriteFile
+        fnClose = @CloseHandle
+        fnDiskFree = @GetDiskFreeSpaceExA
+
+        if (u32[sb + 0x320] == 0 && sysPtr != 0 && is_readable(sysPtr, 1)) {
+            origSysStr = str(sysPtr, 260)
+            n = str_len(origSysStr)
+            lastSep = -1
+            k = 0
+            while (k < n && k < 259) {
+                ch = u8[sysPtr + k]
+                if (ch == 0x5C || ch == 0x2F) { lastSep = k }
+                k = k + 1
+            }
+            if (lastSep > 0) {
+                memset(sb + 0x000, 0, 260)
+                memcpy(sb + 0x000, sysPtr, lastSep)
+                prevSep = -1
+                k = 0
+                while (k < lastSep) {
+                    ch = u8[sb + k]
+                    if (ch == 0x5C || ch == 0x2F) { prevSep = k }
+                    k = k + 1
+                }
+                write_str(sb + 0x120, "Default", 64)
+                if (prevSep >= 0 && prevSep + 1 < lastSep) {
+                    sub = str(sb + prevSep + 1, 64)
+                    if (!str_ieq(sub, "SaveData") && str_len(sub) < 60) {
+                        write_str(sb + 0x120, sub, 64)
+                    }
+                }
+            }
+        }
+
+        if (dbg == 1 && sysPtr != 0 && usrPtr != 0) {
+            log("[SAVE] InitPaths: orig=\"{str(sysPtr, 260)}\" freeBytes={u64[self + 0x88]} mode={mode}")
+        }
+
+        if (mode > 0 && sysPtr != 0 && usrPtr != 0) {
+            steamSub = str(sb + 0x120, 64)
+            if (str_len(steamSub) == 0) { steamSub = "Default" }
+
+            // Build candidate fallback directories
+            memset(sb + 0x400, 0, 260)
+            memset(sb + 0x520, 0, 260)
+            memset(sb + 0x640, 0, 260)
+            hasExeCand = 0
+            hasLocalCand = 0
+
+            modLen = call(fnGetModFN, "fastcall", 0, sb + 0x760, 260) & 0xFFFFFFFF
+            if (modLen > 0) {
+                mLast = -1
+                k = 0
+                while (k < modLen && k < 259) {
+                    ch = u8[sb + 0x760 + k]
+                    if (ch == 0x5C || ch == 0x2F) { mLast = k }
+                    k = k + 1
+                }
+                if (mLast > 0) {
+                    memset(sb + 0x880, 0, 260)
+                    memcpy(sb + 0x880, sb + 0x760, mLast)
+                    exeDirStr = str(sb + 0x880, 260)
+                    if (!str_icontains(exeDirStr, "?")) {
+                        cand = exeDirStr + "\\SaveData\\" + steamSub
+                        if (str_len(cand) + 16 < 258) {
+                            write_str(sb + 0x400, cand, 260)
+                            hasExeCand = 1
+                        }
+                    }
+                }
+            }
+
+            laLen = call(fnGetEnv, "fastcall", "LOCALAPPDATA", sb + 0x760, 260) & 0xFFFFFFFF
+            if (laLen > 0 && laLen < 240) {
+                laStr = str(sb + 0x760, 260)
+                if (!str_icontains(laStr, "?")) {
+                    cand = laStr + "\\SO4ModSaves\\" + steamSub
+                    if (str_len(cand) + 16 < 258) {
+                        write_str(sb + 0x520, cand, 260)
+                        hasLocalCand = 1
+                    }
+                }
+            }
+
+            write_str(sb + 0x640, "C:\\Users\\Public\\SO4ModSaves\\" + steamSub, 260)
+
+            chosenDir = ""
+            if (u32[sb + 0x320] != 0) {
+                chosenDir = str(sb + 0x200, 260)
+            } else {
+                // Check ordered candidates depending on mode
+                c1 = select(mode == 3 && hasLocalCand == 1, str(sb + 0x520, 260), select(hasExeCand == 1, str(sb + 0x400, 260), str(sb + 0x520, 260)))
+                c2 = select(mode == 3 && hasExeCand == 1, str(sb + 0x400, 260), str(sb + 0x520, 260))
+                c3 = str(sb + 0x640, 260)
+
+                if (mode == 2 || mode == 3) {
+                    if (str_len(c1) > 0) { chosenDir = c1 }
+                    else { if (str_len(c2) > 0) { chosenDir = c2 } else { chosenDir = c3 } }
+                } else {
+                    // mode == 1: activate automatically only if a previous fallback marker exists
+                    if (str_len(c1) > 0 && (call(fnGetAttr, "fastcall", c1 + "\\.so4_fallback_active") & 0xFFFFFFFF) != 0xFFFFFFFF) {
+                        chosenDir = c1
+                    } else {
+                        if (str_len(c2) > 0 && (call(fnGetAttr, "fastcall", c2 + "\\.so4_fallback_active") & 0xFFFFFFFF) != 0xFFFFFFFF) {
+                            chosenDir = c2
+                        } else {
+                            if ((call(fnGetAttr, "fastcall", c3 + "\\.so4_fallback_active") & 0xFFFFFFFF) != 0xFFFFFFFF) {
+                                chosenDir = c3
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (str_len(chosenDir) > 0) {
+                call(fnSHCreateDir, "fastcall", 0, chosenDir, 0)
+                origDir = str(sb + 0x000, 260)
+                if (str_len(origDir) > 0 && !str_ieq(origDir, chosenDir)) {
+                    // Migrate valid SYS-DATA.BIN and USR-DATA01..20.BIN if missing in fallback
+                    sFile = origDir + "\\SYS-DATA.BIN"
+                    dFile = chosenDir + "\\SYS-DATA.BIN"
+                    if (call(fnGetAttrEx, "fastcall", sFile, 0, sb + 0x9A0) != 0 && (u32[sb + 0x9A0] & 0x10) == 0 && u32[sb + 0x9A0 + 32] >= 0x670) {
+                        needCopy = 1
+                        if (call(fnGetAttrEx, "fastcall", dFile, 0, sb + 0x9E0) != 0 && u32[sb + 0x9E0 + 32] >= 0x670) { needCopy = 0 }
+                        if (needCopy == 1 && call(fnCopy, "fastcall", sFile, dFile, 0) != 0) {
+                            call(fnSetAttr, "fastcall", dFile, 0x80)
+                        }
+                    }
+                    sl = 1
+                    while (sl <= 20) {
+                        slStr = select(sl < 10, "0" + sl, "" + sl)
+                        sFile = origDir + "\\USR-DATA" + slStr + ".BIN"
+                        dFile = chosenDir + "\\USR-DATA" + slStr + ".BIN"
+                        if (call(fnGetAttrEx, "fastcall", sFile, 0, sb + 0x9A0) != 0 && (u32[sb + 0x9A0] & 0x10) == 0 && u32[sb + 0x9A0 + 32] >= 0x6BC30) {
+                            needCopy = 1
+                            if (call(fnGetAttrEx, "fastcall", dFile, 0, sb + 0x9E0) != 0 && u32[sb + 0x9E0 + 32] >= 0x6BC30) { needCopy = 0 }
+                            if (needCopy == 1 && call(fnCopy, "fastcall", sFile, dFile, 0) != 0) {
+                                call(fnSetAttr, "fastcall", dFile, 0x80)
+                            }
+                        }
+                        sl = sl + 1
+                    }
+                }
+
+                // Write fallback marker & apply directory to SceVerSave instance
+                mPath = chosenDir + "\\.so4_fallback_active"
+                mh = call(fnCreate, "fastcall", mPath, 0x40000000, 1, 0, 2, 0x80, 0)
+                if (mh != 0 && mh != -1) {
+                    u8[sb + 0xA28] = 0x31
+                    call(fnWrite, "fastcall", mh, sb + 0xA28, 1, sb + 0xA20, 0)
+                    call(fnClose, "fastcall", mh)
+                }
+
+                u32[sb + 0x320] = 1
+                write_str(sb + 0x200, chosenDir, 260)
+                write_str(sysPtr, chosenDir + "\\SYS-DATA.BIN", 260)
+                write_str(usrPtr, chosenDir + "\\USR-DATA", 260)
+                memset(sb + 0xA20, 0, 8)
+                u64[self + 0x88] = select(call(fnDiskFree, "fastcall", chosenDir, sb + 0xA20, 0, 0) != 0 && u64[sb + 0xA20] > 0, u64[sb + 0xA20], 0x40000000)
+                log("[SAVE] Fallback save directory active: \"{chosenDir}\"")
+            }
+        }
+    }
+}
+
+[Hook]
+name = "Save_AtomicWorker_Workaround"
+target = va(0x1407A2B30)
+expected = "4C 8B DC 56 57 41 54 48 81 EC"
+on_enter = {
+    mode = clamp(int($SaveWorkaroundMode), 0, 3)
+    dbg = $DebugLogging
+    self = arg1
+    taskCtx = arg2
+    statusObj = select(taskCtx != 0 && is_readable(taskCtx + 0x30, 8), ptr[taskCtx + 0x30], 0)
+    cmd = select(statusObj != 0 && is_readable(statusObj, 0x18), i32[statusObj + 0x0C], -1)
+    slotIdx = select(self != 0 && is_readable(self + 0x80, 4), i32[self + 0x80], -1)
+
+    if (mode > 0 && (cmd == 1 || cmd == 4) && self != 0 && statusObj != 0) {
+        pSysData = @SceSysDataPtr
+        pFlagObj = @SceFlagObjPtr
+        fnPrepSys = @ScePrepareSysData
+        fnEncrypt = @SceEncrypt
+        fnGetAttr = @GetFileAttributesA
+        fnGetAttrEx = @GetFileAttributesExA
+        fnSetAttr = @SetFileAttributesA
+        fnSHCreateDir = @SHCreateDirectoryExA
+        fnCopy = @CopyFileA
+        fnCreate = @CreateFileA
+        fnWrite = @WriteFile
+        fnFlush = @FlushFileBuffers
+        fnClose = @CloseHandle
+        fnDel = @DeleteFileA
+        fnMoveEx = @MoveFileExA
+        fnGetErr = @GetLastError
+
+        dataSize = select(cmd == 4, 0x670, 0x6BC30)
+        plainSrc = 0
+        fileName = ""
+        targetPath = ""
+
+        if (cmd == 4) {
+            sysDataPtr = ptr[pSysData]
+            if (sysDataPtr != 0 && is_readable(sysDataPtr, dataSize)) {
+                call(fnPrepSys, "fastcall", sysDataPtr)
+                plainSrc = sysDataPtr
+                fileName = "SYS-DATA.BIN"
+                targetPath = str(ptr[self + 0x58], 260)
+            }
+        } else {
+            saveBuf = ptr[self + 0x78]
+            if (saveBuf != 0 && is_readable(saveBuf, dataSize)) {
+                plainSrc = saveBuf
+                slNum = slotIdx + 1
+                slStr = select(slNum < 10, "0" + slNum, "" + slNum)
+                fileName = "USR-DATA" + slStr + ".BIN"
+                targetPath = str(ptr[self + 0x60], 260) + slStr + ".BIN"
+            }
+        }
+
+        sb = buf(20, 4096)
+        encBuf = buf(21, 0x70000)
+        ok = 0
+        lastErr = 0
+
+        if (plainSrc != 0 && str_len(targetPath) > 0) {
+            memset(encBuf, 0, dataSize)
+            call(fnEncrypt, "fastcall", self, plainSrc, encBuf, dataSize)
+
+            // Ensure parent directory exists, then write targetPath atomically via .tmp
+            tLen = str_len(targetPath)
+            write_str(sb + 0x760, targetPath, 260)
+            pLast = -1
+            k = 0
+            while (k < tLen && k < 259) {
+                ch = u8[sb + 0x760 + k]
+                if (ch == 0x5C || ch == 0x2F) { pLast = k }
+                k = k + 1
+            }
+            if (pLast > 0) {
+                memset(sb + 0x880, 0, 260)
+                memcpy(sb + 0x880, sb + 0x760, pLast)
+                call(fnSHCreateDir, "fastcall", 0, sb + 0x880, 0)
+            }
+
+            tmpPath = targetPath + ".tmp"
+            call(fnDel, "fastcall", tmpPath)
+            h = call(fnCreate, "fastcall", tmpPath, 0x40000000, 1, 0, 2, 0x80, 0)
+            if (h != 0 && h != -1) {
+                rem = dataSize
+                off = 0
+                wOk = 1
+                while (rem > 0 && wOk == 1) {
+                    chunk = min(rem, 65536)
+                    u32[sb + 0xA20] = 0
+                    resW = call(fnWrite, "fastcall", h, encBuf + off, chunk, sb + 0xA20, 0)
+                    wr = u32[sb + 0xA20]
+                    if (resW == 0 || wr == 0) {
+                        lastErr = call(fnGetErr, "fastcall") & 0xFFFFFFFF
+                        wOk = 0
+                    } else {
+                        off = off + wr
+                        rem = rem - wr
+                    }
+                }
+                if (wOk == 1) {
+                    call(fnFlush, "fastcall", h)
+                }
+                call(fnClose, "fastcall", h)
+                if (wOk == 1) {
+                    attr = call(fnGetAttr, "fastcall", targetPath) & 0xFFFFFFFF
+                    if (attr != 0xFFFFFFFF && (attr & 1) != 0) {
+                        call(fnSetAttr, "fastcall", targetPath, attr & 0xFFFFFFFE)
+                    }
+                    if (call(fnMoveEx, "fastcall", tmpPath, targetPath, 11) != 0) {
+                        ok = 1
+                    } else {
+                        if (call(fnCopy, "fastcall", tmpPath, targetPath, 0) != 0) {
+                            call(fnDel, "fastcall", tmpPath)
+                            ok = 1
+                        } else {
+                            lastErr = call(fnGetErr, "fastcall") & 0xFFFFFFFF
+                            call(fnDel, "fastcall", tmpPath)
+                        }
+                    }
+                } else {
+                    call(fnDel, "fastcall", tmpPath)
+                }
+            } else {
+                lastErr = call(fnGetErr, "fastcall") & 0xFFFFFFFF
+            }
+
+            // If Documents denied writes in Auto mode, try fallback folders + migrate saves
+            if (ok == 0 && mode == 1 && u32[sb + 0x320] == 0) {
+                log("[WARN] [SAVE] Atomic write to \"{targetPath}\" failed (win32Err={lastErr}); trying fallback save folder...")
+                steamSub = str(sb + 0x120, 64)
+                if (str_len(steamSub) == 0) { steamSub = "Default" }
+
+                cIdx = 0
+                while (cIdx < 3 && ok == 0) {
+                    candDir = select(cIdx == 0, str(sb + 0x400, 260), select(cIdx == 1, str(sb + 0x520, 260), "C:\\Users\\Public\\SO4ModSaves\\" + steamSub))
+                    if (str_len(candDir) == 0 && cIdx == 2) {
+                        candDir = "C:\\Users\\Public\\SO4ModSaves\\" + steamSub
+                    }
+                    if (str_len(candDir) > 0) {
+                        call(fnSHCreateDir, "fastcall", 0, candDir, 0)
+                        candTarget = candDir + "\\" + fileName
+                        candTmp = candTarget + ".tmp"
+                        call(fnDel, "fastcall", candTmp)
+                        chnd = call(fnCreate, "fastcall", candTmp, 0x40000000, 1, 0, 2, 0x80, 0)
+                        if (chnd != 0 && chnd != -1) {
+                            rem = dataSize
+                            off = 0
+                            wOk = 1
+                            while (rem > 0 && wOk == 1) {
+                                chunk = min(rem, 65536)
+                                u32[sb + 0xA20] = 0
+                                resW = call(fnWrite, "fastcall", chnd, encBuf + off, chunk, sb + 0xA20, 0)
+                                wr = u32[sb + 0xA20]
+                                if (resW == 0 || wr == 0) {
+                                    lastErr = call(fnGetErr, "fastcall") & 0xFFFFFFFF
+                                    wOk = 0
+                                } else {
+                                    off = off + wr
+                                    rem = rem - wr
+                                }
+                            }
+                            if (wOk == 1) { call(fnFlush, "fastcall", chnd) }
+                            call(fnClose, "fastcall", chnd)
+                            if (wOk == 1 && (call(fnMoveEx, "fastcall", candTmp, candTarget, 11) != 0 || call(fnCopy, "fastcall", candTmp, candTarget, 0) != 0)) {
+                                call(fnDel, "fastcall", candTmp)
+                                ok = 1
+                                lastErr = 0
+                                origDir = str(sb + 0x000, 260)
+                                if (str_len(origDir) > 0 && !str_ieq(origDir, candDir)) {
+                                    sFile = origDir + "\\SYS-DATA.BIN"
+                                    dFile = candDir + "\\SYS-DATA.BIN"
+                                    if (call(fnGetAttrEx, "fastcall", sFile, 0, sb + 0x9A0) != 0 && (u32[sb + 0x9A0] & 0x10) == 0 && u32[sb + 0x9A0 + 32] >= 0x670) {
+                                        needCopy = 1
+                                        if (call(fnGetAttrEx, "fastcall", dFile, 0, sb + 0x9E0) != 0 && u32[sb + 0x9E0 + 32] >= 0x670) { needCopy = 0 }
+                                        if (needCopy == 1 && call(fnCopy, "fastcall", sFile, dFile, 0) != 0) { call(fnSetAttr, "fastcall", dFile, 0x80) }
+                                    }
+                                    sl = 1
+                                    while (sl <= 20) {
+                                        slStr = select(sl < 10, "0" + sl, "" + sl)
+                                        sFile = origDir + "\\USR-DATA" + slStr + ".BIN"
+                                        dFile = candDir + "\\USR-DATA" + slStr + ".BIN"
+                                        if (call(fnGetAttrEx, "fastcall", sFile, 0, sb + 0x9A0) != 0 && (u32[sb + 0x9A0] & 0x10) == 0 && u32[sb + 0x9A0 + 32] >= 0x6BC30) {
+                                            needCopy = 1
+                                            if (call(fnGetAttrEx, "fastcall", dFile, 0, sb + 0x9E0) != 0 && u32[sb + 0x9E0 + 32] >= 0x6BC30) { needCopy = 0 }
+                                            if (needCopy == 1 && call(fnCopy, "fastcall", sFile, dFile, 0) != 0) { call(fnSetAttr, "fastcall", dFile, 0x80) }
+                                        }
+                                        sl = sl + 1
+                                    }
+                                }
+                                mh = call(fnCreate, "fastcall", candDir + "\\.so4_fallback_active", 0x40000000, 1, 0, 2, 0x80, 0)
+                                if (mh != 0 && mh != -1) {
+                                    u8[sb + 0xA28] = 0x31
+                                    call(fnWrite, "fastcall", mh, sb + 0xA28, 1, sb + 0xA20, 0)
+                                    call(fnClose, "fastcall", mh)
+                                }
+                                u32[sb + 0x320] = 1
+                                write_str(sb + 0x200, candDir, 260)
+                                sysPtr = ptr[self + 0x58]
+                                usrPtr = ptr[self + 0x60]
+                                if (sysPtr != 0) { write_str(sysPtr, candDir + "\\SYS-DATA.BIN", 260) }
+                                if (usrPtr != 0) { write_str(usrPtr, candDir + "\\USR-DATA", 260) }
+                                u64[self + 0x88] = 0x40000000
+                                log("[SAVE] Fallback save activated: \"{candTarget}\"")
+                            } else {
+                                call(fnDel, "fastcall", candTmp)
+                            }
+                        }
+                    }
+                    cIdx = cIdx + 1
+                }
+            }
+        }
+
+        i32[statusObj + 0x08] = 1
+        i32[statusObj + 0x10] = select(ok == 1, 1, 2)
+        i32[statusObj + 0x14] = select(ok == 1, 0, 4)
+
+        flagObj = ptr[pFlagObj]
+        if (flagObj != 0 && is_readable(flagObj + 0x8D, 1)) {
+            u8[flagObj + 0x8D] = u8[flagObj + 0x8D] & 0xEF
+        }
+        i32[statusObj + 0x0C] = 0
+
+        if (dbg == 1 || ok == 0) {
+            log("[SAVE] Worker atomic write cmd={cmd} slot={slotIdx} ok={ok} err={lastErr}")
+        }
+        return_val(0)
+    }
+}
+
+[Hook]
+name = "Save_AtomicWorker_DebugCheck"
+if = $DebugLogging == 1
+target = va(0x1407A2C06)
+expected = "80 A0 8D 00 00 00 EF"
+on_enter = {
+    statusObj = rsi
+    self = rdi
+    if (statusObj != 0 && is_readable(statusObj, 0x18)) {
+        st = i32[statusObj + 0x10]
+        if (st != 1) {
+            cmd = i32[statusObj + 0x0C]
+            ec = i32[statusObj + 0x14]
+            slotIdx = select(self != 0 && is_readable(self + 0x80, 4), i32[self + 0x80], -1)
+            log("[ERROR] [SAVE] Vanilla Worker failed: cmd={cmd} slot={slotIdx} status={st} err={ec}")
+        }
+    }
+}
+
+; ============================================================================
+; 18. IN-GAME F10 MOD MENU UI
+; ============================================================================
+
+[UI]
+tab = "SO4: Items & Crafting"
+widgets = {
+    header("Inventory & Drops")
+    slider_int("Max Item Limit [Restart]", var=$MaxItemLimit, min=20, max=255, tooltip="Per-item carrying cap (vanilla=20, max=255). Saves automatically; applies on game launch.")
+    checkbox("100% Guaranteed Monster Drops", var=$GuaranteedDrops)
+    checkbox("Drop All Monster Slots Per Kill", var=$DropAllSlots)
+    checkbox("Bypass -ology Skill Requirement", var=$BypassOlogyRequirement)
+
+    separator()
+    header("Harvesting, Mining & Crafting")
+    checkbox("Always Enable Harvesting & Mining Points", var=$AlwaysEnableHarvestPoints)
+    checkbox("Always Lv. 10 Harvesting & Mining (6 rolls, 2x SP)", var=$AlwaysLv10HarvestSkill)
+    checkbox("Unlock All Crafting Recipes - 1 Fol [Restart]", var=$UnlockAllRecipes1Fol)
+
+    separator()
+    header("Seeds")
+    checkbox("Keep Seed Food Items When Used", var=$KeepSeedItems)
+    slider_int("Seed Effect Multiplier", var=$SeedEffectMultiplier, min=1, max=5000, fmt="%dx")
+    label("Note: [Restart] options save automatically and apply on next game launch.", color=0xBBBBBB)
+}
+
+[UI]
+tab = "SO4: Battle & Bonus Board"
+widgets = {
+    header("Custom Bonus Board (Overrides & Locks Board)")
+    checkbox("Enable Custom Bonus Board", var=$CustomBonusBoard, tooltip="Replaces board with counts below and prevents breaking/clearing.")
+    slider_int("Blue Jewels (+10% EXP each)", var=$BonusBoardBlueJewels, min=0, max=999)
+    slider_int("Yellow Jewels (+10% Fol each)", var=$BonusBoardYellowJewels, min=0, max=999)
+    slider_int("Pink Jewels (+1% HP/MP heal each)", var=$BonusBoardPinkJewels, min=0, max=999)
+    slider_int("Green Jewels (+1 SP each)", var=$BonusBoardGreenJewels, min=0, max=999)
+    label("Note: HUD shows up to 14 physical tiles; rewards/results use full counts.", color=0xBBBBBB)
+
+    separator()
+    header("Combat, CP & Passives")
+    checkbox("Boss Always Weakspot Damage [Restart]", var=$AlwaysWeakspotDamage)
+    checkbox("Always 99 Capacity Points (CP)", var=$Always99CP)
+    checkbox("Always Active Learned Passives [Restart]", var=$AlwaysActivePassives)
+    checkbox("Raise Battle Damage Cap - 9,999,999 [Restart]", var=$RaiseDamageCap)
+    label("Note: [Restart] options save automatically and apply on next game launch.", color=0xBBBBBB)
+}
+
+[UI]
+tab = "SO4: Stats & Progression"
+widgets = {
+    header("Reward Multipliers & Monster Data")
+    slider_float("EXP Multiplier", var=$ExpMultiplier, min=0.0, max=50.0, fmt="%.2fx")
+    slider_float("Fol Multiplier", var=$FolMultiplier, min=0.0, max=50.0, fmt="%.2fx")
+    slider_float("Party SP Multiplier", var=$SpMultiplier, min=0.0, max=50.0, fmt="%.2fx")
+    slider_int("Monster Kills Per Defeated Enemy", var=$KillsPerDefeatedEnemy, min=1, max=9999)
+
+    separator()
+    header("Stat Caps & Unlocks")
+    checkbox("Raise Stat Caps - HP 9.9M / Stats 32,767 [Restart]", var=$RaiseStatCaps)
+    checkbox("Unlock All 900 Battle Trophies (In-Memory)", var=$UnlockAllBattleTrophies)
+    checkbox("Unlock Universe & Chaos Difficulties", var=$UnlockAllDifficulties)
+    label("Note: [Restart] options save automatically and apply on next game launch.", color=0xBBBBBB)
+}
+
+[UI]
+tab = "SO4: World, Display & Saves"
+widgets = {
+    header("Exploration & Wandering Dungeon")
+    slider_int("Field Movement Speed", var=$FieldMoveSpeedPercent, min=100, max=1000, fmt="%d%%")
+    checkbox("Infinite Field Rings (All Rings, Never Spend Charges)", var=$InfiniteFieldRings)
+    checkbox("Wandering Dungeon Obelisks: Assassins Only", var=$WanderingDungeonAssassinsOnly)
+
+    separator()
+    header("Display & Resolution")
+    combo("Game Render Resolution", var=$GameResolution, options="0:Use In-Game Menu Setting,1:1280 x 720 (16:9),2:1920 x 1080 (16:9),3:2560 x 1440 (16:9),4:3840 x 2160 (4K 16:9),5:1280 x 800 (16:10),6:1920 x 1200 (16:10),7:2560 x 1600 (16:10),8:3840 x 2400 (16:10)", tooltip="Changes Star Ocean 4's internal 3D rendering resolution live (set to 0 to use the game's own Display Settings menu).")
+    checkbox("Borderless Window Mode", var=$BorderlessWindow, tooltip="Converts Windowed or Fullscreen mode into a borderless window (never stuck always-on-top).")
+    input_int("Borderless Window Width (0 = monitor)", var=$BorderlessWidth, min=0, max=16384)
+    input_int("Borderless Window Height (0 = monitor)", var=$BorderlessHeight, min=0, max=16384)
+    checkbox("Use Custom Top-Left Position (Uncheck = Auto-Center)", var=$BorderlessUseCustomPos)
+    input_int("Borderless Pos X", var=$BorderlessPosX, min=-16384, max=16384)
+    input_int("Borderless Pos Y", var=$BorderlessPosY, min=-16384, max=16384)
+
+    separator()
+    header("Save Protection & Diagnostics")
+    combo("Save Workaround Mode", var=$SaveWorkaroundMode, options="0:Disabled (Vanilla),1:Auto (Atomic + Fallback on Access Denied),2:Always GameFolder SaveData,3:Always LocalAppData SO4ModSaves")
+    checkbox("Verbose Debug & Save Logging", var=$DebugLogging)
+}
